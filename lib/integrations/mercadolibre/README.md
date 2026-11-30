@@ -113,3 +113,7 @@ Ver ADR-024 en DECISIONS.md para el razonamiento completo.
 **Historial:** `/api/cron/ml-reclamos-historico` carga los reclamos cerrados viejos de a tandas
 y deja de hacer pedidos cuando termina (`marketplace_sync_state`, clave `historico`). Una vez
 terminado se puede sacar de `vercel.json`.
+
+**Cobros:** `/api/cron/ml-cobros` lee de Mercado Pago cuánto se acreditó por cada venta
+(`marketplace_order_payouts`, sólo `service_role`). Primero las nunca miradas; las de los
+últimos 60 días se releen una vez por día.
