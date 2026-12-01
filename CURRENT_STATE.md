@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 👀 Lecturas de Mercado Libre para el sistema de la óptica (2026-11-30)
+**Qué se hizo:** `GET /api/optisys/ml/lectura` (misma llave que el resto de `/api/optisys`): estado y plazo de envíos, listas de publicaciones con problema de salud o sin stock, y estado actual de publicaciones. Sólo lectura en Mercado Libre. Sin migraciones ni variables nuevas.
+**Verificado:** `scripts/ml-lectura-selftest.ts` 19/19 sin red, `tsc` y `eslint` de lo nuevo. **NO verificado:** nada contra la API real de Mercado Libre (plazos de `/shipments/{id}/sla`, subestados, Full, campañas, filtros de las listas) ni `next build` local.
+**Publicado:** con OK del founder.
+**Docs:** LEARNINGS y MISTAKES revisados — sin novedad: no hubo fallas nuevas en esta parte.
+
 ### 📬 Postventa de Mercado Libre, parte conector — ESCRITA en la rama `reclamos-ml`; SIN commitear, SIN aplicar, SIN publicar (2026-11-28, ADR-029)
 **Qué se hizo:** sobre el código de reclamos: turno, plazos, impacto, comprador, venta referida y artículos devueltos; reputación y estado de sincronización; carga histórica en tandas; webhook `post_purchase`; correos urgentes y resumen diario; botón de refrescar para el sistema de la óptica; refresco de envíos viejos en `ml-ventas`; tolerancia a dos renovaciones de token simultáneas (`oauth.ts`). La migración `20261126120000_marketplace_claims.sql` se amplió (nunca se había aplicado).
 **Verificado:** selftest 68/68 sin red; migración aplicada dos veces en un Postgres local descartable con pruebas de disparador, funciones, concurrencia y permisos (base y roles borrados); `tsc` limpio; `eslint` limpio en los archivos tocados (el repo ya tenía errores en otros archivos).
