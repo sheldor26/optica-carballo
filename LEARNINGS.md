@@ -12437,3 +12437,11 @@ En el Xold Sienna, cada tirada de Gemini corrigió el color pero redibujó los l
 - Este archivo se actualiza automáticamente al cerrar sesión cuando hay learnings significativos (vía hook en `settings.json`).
 - También se actualiza manualmente cuando el founder o el sistema detectan algo digno de documentar.
 - Si el log crece mucho y se vuelve difícil de navegar, el `agent-manager` propondrá consolidación en `/agent-review`.
+
+## 2026-12-01 — Mercado Libre: el nombre confiable del comprador está en la facturación
+
+`GET /orders/{id}/billing_info` ya no contesta 403 (permiso «Facturación» activo desde el 07/09). Con la cabecera
+`x-version: 2` trae `buyer.billing_info.name` y `last_name`. `buyer.first_name`/`last_name` de la orden a veces
+llegan cortados («Mar» por «Marlene») o con nombre y apellido invertidos. Antes de diseñar alrededor de un permiso
+que «no anda», volver a probarlo.
+

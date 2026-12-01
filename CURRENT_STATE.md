@@ -5,6 +5,13 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🧾 Nombre del comprador de ML tomado de la facturación (2026-12-01)
+**Qué se hizo:** `ml-ventas` pide `GET /orders/{id}/billing_info` (`x-version: 2`) y, si vienen nombre y apellido, los guarda en `buyer_nombre`/`buyer_apellido`; si no, quedan los de la orden. No se guarda documento ni domicilio fiscal. Sin migraciones ni variables nuevas.
+**Por qué:** el sistema de la óptica usa ese apellido para partir el nombre de la etiqueta; los de la orden a veces llegan cortados o invertidos.
+**Verificado:** `tsc` y `eslint` del archivo; consulta real de sólo lectura sobre 200 ventas (184 con datos de facturación). **NO verificado:** `next build` local ni la corrida programada ya publicada.
+**Publicado:** con OK del founder.
+**Docs:** LEARNINGS con entrada nueva; MISTAKES revisado — sin novedad.
+
 ### 👀 Lecturas de Mercado Libre para el sistema de la óptica (2026-11-30)
 **Qué se hizo:** `GET /api/optisys/ml/lectura` (misma llave que el resto de `/api/optisys`): estado y plazo de envíos, listas de publicaciones con problema de salud o sin stock, y estado actual de publicaciones. Sólo lectura en Mercado Libre. Sin migraciones ni variables nuevas.
 **Verificado:** `scripts/ml-lectura-selftest.ts` 19/19 sin red, `tsc` y `eslint` de lo nuevo. **NO verificado:** nada contra la API real de Mercado Libre (plazos de `/shipments/{id}/sla`, subestados, Full, campañas, filtros de las listas) ni `next build` local.

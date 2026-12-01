@@ -49,6 +49,8 @@ import type { SyncResult } from '@/lib/integrations/mercadolibre/types';
  * Antes acá decía "lo que NO se pide es /orders/{id}/billing_info: contesta
  * 403 con los permisos de esta aplicación" — así fue hasta el 07/09/2026. Ese
  * día se activó el permiso "Facturación" (Lectura) en la app y se reautorizó.
+ * Desde el 01/12/2026 `/orders/{id}/billing_info` también se pide, sólo por el
+ * nombre y el apellido (ver `traerNombreDeFactura`).
  * Ahora SÍ se pide `/users/{seller_id}/invoices/orders/{order_id}` (ver
  * `traerFacturacion` más abajo): trae el Punto de Venta y número de
  * comprobante de ARCA que le corresponde a la venta, para que el Facturador
@@ -266,6 +268,36 @@ async function traerFacturacion(sellerId: string, orderId: string): Promise<Fact
   };
 }
 
+/** Lo único que se usa de `GET /orders/{id}/billing_info` (formato 2). */
+type MLDatosDeFactura = {
+  buyer?: { billing_info?: { name?: string | null; last_name?: string | null } | null } | null;
+};
+
+/**
+ * El nombre y el apellido a quien se le factura la venta.
+ *
+ * Los de la orden (`buyer.first_name`/`last_name`) a veces llegan cortados
+ * ("Mar" por "Marlene") o invertidos entre sí; los de facturación son los que
+ * la persona cargó con su documento. Mandan cuando vienen LOS DOS: una empresa
+ * trae la razón social sin apellido, y ahí quedan los de la orden.
+ *
+ * Del resto de la respuesta (documento, domicilio fiscal) no se guarda nada.
+ * Best effort, igual que el envío y el comprobante.
+ */
+async function traerNombreDeFactura(
+  orderId: string,
+): Promise<{ nombre: string; apellido: string } | null> {
+  const r = await mlFetch<MLDatosDeFactura>(
+    `/orders/${encodeURIComponent(orderId)}/billing_info`,
+    { operation: 'traer_nombre_de_factura', headers: { 'x-version': '2' } },
+  );
+  if (!r.ok) return null;
+  const datos = r.data.buyer?.billing_info;
+  const nombre = comoTexto(datos?.name);
+  const apellido = comoTexto(datos?.last_name);
+  return nombre && apellido ? { nombre, apellido } : null;
+}
+
 /** Los pesos con decimales que manda ML, a centavos enteros. */
 function aCentavos(valor: number | undefined | null): number {
   if (typeof valor !== 'number' || !isFinite(valor)) return 0;
@@ -414,6 +446,7 @@ export async function traerVentas(dias = DIAS_POR_OMISION): Promise<SyncResult<R
       if (envioId && !envio.localidad) resumen.sin_direccion++;
 
       const facturacion = await traerFacturacion(token.data.externalUserId, externalId);
+      const aNombreDe = await traerNombreDeFactura(externalId);
 
       const { data: fila, error } = await supabase
         .from('marketplace_orders')
@@ -426,8 +459,9 @@ export async function traerVentas(dias = DIAS_POR_OMISION): Promise<SyncResult<R
             sold_at: venta.date_created ?? new Date().toISOString(),
             total_cents: aCentavos(venta.total_amount),
             buyer_nickname: comoTexto(venta.buyer?.nickname),
-            buyer_nombre: nombre,
-            buyer_apellido: apellido,
+            // Los de facturación si ML los da (ver `traerNombreDeFactura`).
+            buyer_nombre: aNombreDe?.nombre ?? nombre,
+            buyer_apellido: aNombreDe?.apellido ?? apellido,
             shipment_id: envioId,
             // Quien recibe. Ver `traerEnvio`: cuando ML no comparte el nombre
             // del comprador, éste es el único nombre real que hay.
