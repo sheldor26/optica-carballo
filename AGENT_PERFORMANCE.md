@@ -191,6 +191,7 @@ Una vez que el sistema esté operando:
 - **Creado**: 2026-06-11
 - **Última revisión**: 2026-06-11
 - **Notas**: Codifica el playbook de carga (50+ productos de historia): stock=ML, primaria=perfil, scale vs grid (regla 15), ml-item.ts, CCCP, SKU único. Cuando exista el admin UI de carga (item 3 del plan), su rol pasa a validar que el admin aplique estas reglas.
+- **2026-11-30 (Reef 5280, seed 221)**: `catalog-loader`, `seo-strategist` (en paralelo) y `optical-expert`: bien. catalog-loader detectó que `frame_material: aluminio` no tiene etiqueta y que el polarizado va dentro de `clip_on`; seo-strategist repartió keywords con Hover y Swap; optical-expert corrigió "reflejos de los vidrios" y "aluminio polarizado".
 
 ## ui-motion-designer
 

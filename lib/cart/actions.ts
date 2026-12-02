@@ -133,7 +133,7 @@ export async function addToCart(input: {
     nextItems = [...cart.items, { variantId, quantity: newQty }];
   }
 
-  await writeCartCookie({ items: nextItems });
+  await writeCartCookie({ ...cart, items: nextItems });
   revalidatePath('/carrito');
   revalidatePath('/', 'layout');
   return { ok: true };
@@ -169,7 +169,7 @@ export async function updateCartItem(input: {
   const nextItems = cart.items.map((it, i) =>
     i === idx ? { variantId: it.variantId, quantity } : it,
   );
-  await writeCartCookie({ items: nextItems });
+  await writeCartCookie({ ...cart, items: nextItems });
   revalidatePath('/carrito');
   revalidatePath('/', 'layout');
   return { ok: true };
@@ -189,7 +189,10 @@ export async function removeFromCart(input: {
     return { ok: true }; // no-op silencioso si ya no estaba
   }
 
-  await writeCartCookie({ items: nextItems });
+  // Carrito vacío: se descarta también el cupón (si no, reaparecería solo).
+  await writeCartCookie(
+    nextItems.length === 0 ? { items: nextItems } : { ...cart, items: nextItems },
+  );
   revalidatePath('/carrito');
   revalidatePath('/', 'layout');
   return { ok: true };

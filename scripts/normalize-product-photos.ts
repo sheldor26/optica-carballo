@@ -189,7 +189,7 @@ async function processOne(inputPath: string, outputPath: string): Promise<void> 
   let mime: 'image/jpeg' | 'image/png' | 'image/webp' = 'image/jpeg';
   if (meta.format === 'png') mime = 'image/png';
   else if (meta.format === 'webp') mime = 'image/webp';
-  else if (meta.format !== 'jpeg' && meta.format !== 'jpg') {
+  else if (meta.format !== 'jpeg') {
     // Convert a JPEG antes de mandar (Anthropic acepta solo jpeg/png/webp).
     const converted = await sharp(buffer).jpeg({ quality: 95 }).toBuffer();
     return processBufferWithMeta(converted, 'image/jpeg', outputPath);

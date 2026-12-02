@@ -35,7 +35,7 @@ Próximo número de seed libre: **217** (reservado para el Rusty Zubia; el Netag
 Publicaciones de catálogo ignoradas: `MLA1664331015`, `MLA3226097926`. Seeds 217 y 219 COMPLETOS (sin aplicar); 218 (Netaglio) por escribir; 220 espera la publicación del Xold Sienna. **Falta el OK del founder para aplicar en la web.**
 
 
-**Estado 2026-11-26:** cargados Zubia (seed 217), Netaglio (218, slug `vulk-netaglio-receta`) y Decloc (219). En cola queda sólo el Xold Sienna (220): falta que se publique en ML.
+**Estado 2026-11-26:** cargados Zubia (seed 217), Netaglio (218, slug `vulk-netaglio-receta`) y Decloc (219). El Xold Sienna (220) se cargó el mismo día: **la cola quedó vacía**.
 
 ## En cola
 
@@ -89,8 +89,9 @@ Publicaciones de catálogo ignoradas: `MLA1664331015`, `MLA3226097926`. Seeds 21
 **Pendientes del founder:** publicar en ML; GTIN por variante.
 
 ### 4. Rusty Xold SIENNA/902 LTD (sol, redondo, unisex, G-Flex, marrón degradé): 6ª variante del producto EXISTENTE `rusty-xold`
+**✅ CARGADO EN LA WEB (2026-11-26, `MLA4244494400`).** Lo de abajo es el historial.
 **Estado (2026-11-25):** kit de ML listo (`marketing/placas-ml/SUBIR-rusty-xold-sienna`: 01 perfil, 02 frente, 03 callouts, 04 medidas, 06 garantía; web: perfil, frente, medidas). **Seed 220 escrito como BORRADOR NO APLICABLE** (`supabase/seeds/220_rusty_xold_sienna.sql`, con `seo-strategist` + `catalog-loader`; placeholders `__PRECIO_CENTS__`, `__STOCK__`, `__MLA_ITEM__`, `__VARIATION__` sin comillas). Copy de ML en `marketing/placas-ml/PUBLICACION-rusty-xold-sienna.md`.
-**Datos del founder:** SKU 126420, `SIENNA/902 LTD`, armazón marrón brillo transparente, lente marrón degradé, color y lente "como el Vulk Yamain Sienna". **NO polarizada** (el código no dice POL: confirmar). Medidas del Xold ya cargadas (50-20-145, alto 48, ancho 138, 21,5 g).
+**Datos del founder:** SKU 126420, `SIENNA/902 LTD`, armazón marrón brillo transparente, lente marrón degradé, color y lente "como el Vulk Yamain Sienna". **NO polarizada** (confirmado 2026-11-26), con **antirreflejo en la cara interna** de la lente; placas actualizadas 11:13. Medidas del Xold ya cargadas (50-20-145, alto 48, ancho 138, 21,5 g).
 **Fotos (FINAL 2026-11-26):** fábrica con color ajustado al real (caramelo translúcido), logos intactos; kit regenerado 09:58. Falta publicar en ML (SKU 126420 no figura al 2026-11-26).
 **ML:** falta el link/MLA; rastrear por SKU 126420 con la API cuando vuelva Supabase.
 **Decisiones del seed:** `frame_color` `marron-brillo` (los dos agentes discreparon con `marron-transparente`; se siguió el precedente Deserve Sienna), `lens_color` `marron-degrade`, `lens_treatment ['gradient']` en la variante, producto mixto 4 polarizadas + 2 sin polarizar, meta_title `Anteojos de Sol Rusty Xold | 6 Colores, UV400`, frase de vuelta en Blinded, imágenes sort 11-12 y medidas a 99, scale override 1.05 perfil / 1.0 frente de partida. NO se afirma graduación (sin confirmación): revisar tras el SELECT del copy viejo.

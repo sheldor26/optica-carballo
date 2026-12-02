@@ -47,7 +47,7 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
+import sharp, { type OverlayOptions, type Sharp } from 'sharp';
 
 import { encajar, type Recorte } from './lib/placas-frame';
 import { recortarConRembg, rembgDisponible } from './lib/recorte-rembg';
@@ -516,7 +516,7 @@ async function componer(
       : { sigma: 0.8, m1: 0.5, m2: 0.4 };
   const nitido = await sharp(fit.buffer).sharpen(enfoque).png().toBuffer();
 
-  const capas: sharp.OverlayOptions[] = [];
+  const capas: OverlayOptions[] = [];
   if (conSombra) {
     const sombra = await sombraDeContacto(nitido, fit.width, fit.height);
     // Va PRIMERO para que el producto quede encima de su propia sombra.

@@ -9,6 +9,8 @@ export type AdminEmailData = {
   totalCents: number;
   subtotalCents: number;
   shippingCents: number;
+  /** Descuento de cupón ya aplicado (0 o ausente = sin cupón). */
+  discountCents?: number;
   items: Array<{
     productName: string;
     brandName: string;
@@ -133,6 +135,7 @@ export function buildAdminOrderEmail(data: AdminEmailData): {
 
     <table role="presentation" width="100%" style="margin-bottom:20px;">
       <tr><td style="padding:3px 0;color:#52525b;font-size:13px;">Subtotal</td><td style="padding:3px 0;text-align:right;color:#18181b;font-size:13px;">${fmtPrice(data.subtotalCents)}</td></tr>
+      ${data.discountCents && data.discountCents > 0 ? `<tr><td style="padding:3px 0;color:#52525b;font-size:13px;">Descuento (cupón)</td><td style="padding:3px 0;text-align:right;color:#16a34a;font-size:13px;">-${fmtPrice(data.discountCents)}</td></tr>` : ''}
       <tr><td style="padding:3px 0;color:#52525b;font-size:13px;">Envío</td><td style="padding:3px 0;text-align:right;color:#18181b;font-size:13px;">${data.shippingCents === 0 ? 'Gratis' : fmtPrice(data.shippingCents)}</td></tr>
       <tr><td style="padding:6px 0 3px;border-top:1px solid #e4e4e7;color:#18181b;font-weight:700;">Total</td><td style="padding:6px 0 3px;border-top:1px solid #e4e4e7;text-align:right;color:#18181b;font-weight:700;font-size:16px;">${fmtPrice(data.totalCents)}</td></tr>
     </table>
@@ -183,6 +186,9 @@ export function buildAdminOrderEmail(data: AdminEmailData): {
     ),
     '',
     `Subtotal: ${fmtPrice(data.subtotalCents)}`,
+    ...(data.discountCents && data.discountCents > 0
+      ? [`Descuento (cupón): -${fmtPrice(data.discountCents)}`]
+      : []),
     `Envío: ${data.shippingCents === 0 ? 'Gratis' : fmtPrice(data.shippingCents)}`,
     `Total: ${fmtPrice(data.totalCents)}`,
     '',

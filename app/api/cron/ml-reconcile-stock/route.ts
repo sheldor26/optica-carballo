@@ -5,6 +5,11 @@ import { secretsMatch } from '@/lib/security/timing-safe-equal';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+// Tope de tiempo: se corta antes de que Vercel mate la función; lo que falte
+// sigue en la próxima corrida (cada una arranca en otro punto de la lista).
+const TIME_BUDGET_MS = 240_000;
 
 /**
  * CRON de reconciliación stock ML → sitio.
@@ -43,16 +48,28 @@ export async function GET(request: Request) {
     );
   }
 
-  const uniqueItemIds = Array.from(
+  const allIds = Array.from(
     new Set((rows ?? []).map((r) => r.mercadolibre_item_id).filter(Boolean) as string[]),
-  );
+  ).sort();
+  // Arranca en un punto distinto cada hora para que, si una corrida no llega al
+  // final, la cola no quede siempre sin revisar.
+  const start = allIds.length > 0 ? Math.floor((new Date().getUTCHours() / 24) * allIds.length) : 0;
+  const uniqueItemIds = [...allIds.slice(start), ...allIds.slice(0, start)];
+  const startedAt = Date.now();
+  let truncated = false;
 
   let totalUpdated = 0;
   let totalSkipped = 0;
   let failed = 0;
   const errors: Array<{ ml_item_id: string; reason: string }> = [];
 
+  let processed = 0;
   for (const mlItemId of uniqueItemIds) {
+    if (Date.now() - startedAt > TIME_BUDGET_MS) {
+      truncated = true;
+      break;
+    }
+    processed++;
     try {
       const result = await syncStockFromMLItem(mlItemId);
       if (result.ok) {
@@ -73,7 +90,9 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    items_processed: uniqueItemIds.length,
+    items_processed: processed,
+    items_total: uniqueItemIds.length,
+    truncated,
     variants_updated: totalUpdated,
     variants_skipped: totalSkipped,
     failed,

@@ -82,6 +82,15 @@ export async function validateCoupon(args: {
     return { ok: false, reason: 'not_found', message: 'Ingresá un código.' };
   }
 
+  // `ilike` interpreta % y _ como comodines: sin esto "A%" adivinaría cupones.
+  if (/[%_\\]/.test(code)) {
+    return {
+      ok: false,
+      reason: 'not_found',
+      message: 'El código no existe o no es válido.',
+    };
+  }
+
   if (!args.userId) {
     return {
       ok: false,

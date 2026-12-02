@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Attribution } from '@/lib/attribution';
 import type { ResolvedCart } from '@/lib/cart/types';
@@ -201,7 +202,7 @@ export async function createOrderFromCart(args: {
   // original). Errors quedan en marketplace_sync_errors; el cron de
   // reconcile corrige drift.
   if (!result.replay) {
-    void syncStockOutboundForVariants(reserveItems.map((it) => it.variant_id));
+    await markPendingThenSync(reserveItems.map((it) => it.variant_id));
   }
 
   // Atribución de la compra (de qué anuncio vino). Fuera de la RPC atómica a
@@ -245,12 +246,51 @@ export async function updateOrderMpPreference(args: {
  * Best-effort — errors quedan en marketplace_sync_errors via syncVariantStockToML.
  * Lazy import para no bloquear módulo en tests / type-check sin env vars ML.
  */
-async function syncStockOutboundForVariants(variantIds: string[]): Promise<void> {
+/**
+ * Corre una tarea DESPUÉS de responder, pero manteniendo viva la función en
+ * Vercel (`after`). Con un simple `void` la función serverless puede cortarse
+ * antes de avisarle el stock a Mercado Libre y el aviso se perdía.
+ */
+function runAfterResponse(task: () => Promise<void>): void {
+  try {
+    after(task);
+  } catch {
+    // Fuera de un request (tests, scripts): se dispara igual.
+    void task();
+  }
+}
+
+/**
+ * Anota el aviso a ML como pendiente (antes de responder) y recién después lo
+ * manda en segundo plano. Ver `markStockOutboundPending`.
+ */
+async function markPendingThenSync(variantIds: string[]): Promise<void> {
+  let pendingIds = new Map<string, string>();
+  try {
+    const { markStockOutboundPending } = await import(
+      '@/lib/integrations/mercadolibre/sync-stock'
+    );
+    pendingIds = await markStockOutboundPending(variantIds);
+  } catch (err) {
+    console.error('[checkout] no se pudo anotar el aviso pendiente a ML', err);
+  }
+  runAfterResponse(() => syncStockOutboundForVariants(variantIds, pendingIds));
+}
+
+async function syncStockOutboundForVariants(
+  variantIds: string[],
+  pendingIds: Map<string, string> = new Map(),
+): Promise<void> {
   try {
     const { syncVariantStockToML } = await import(
       '@/lib/integrations/mercadolibre/sync-stock'
     );
-    await Promise.all(variantIds.map((id) => syncVariantStockToML(id)));
+    await Promise.all(
+      variantIds.map((id) => {
+        const own = pendingIds.get(id);
+        return syncVariantStockToML(id, own ? { pendingIds: [own] } : {});
+      }),
+    );
   } catch (err) {
     console.error('[checkout] sync outbound ML falló', err);
   }
@@ -280,6 +320,9 @@ export async function releaseOrderStock(
     .from('orders')
     .update({ stock_released_at: new Date().toISOString() })
     .eq('id', orderId)
+    // Sólo se devuelve stock de un pedido cancelado/reembolsado: nunca de uno
+    // pagado (el cron y el webhook pueden cruzarse).
+    .in('status', ['cancelled', 'refunded'])
     .is('stock_released_at', null)
     .select('id')
     .maybeSingle();
@@ -317,7 +360,67 @@ export async function releaseOrderStock(
   }
 
   // Devolver el stock a ML también (best-effort; el reconcile corrige drift).
-  void syncStockOutboundForVariants(valid.map((it) => it.variant_id));
+  await markPendingThenSync(valid.map((it) => it.variant_id));
 
   return { released: true };
+}
+
+/**
+ * Importes y renglones del pedido TAL COMO QUEDARON GUARDADOS. Es la única
+ * fuente para armar el cobro en Mercado Pago: así un reintento (misma clave
+ * de idempotencia) o un cambio de carrito entre intentos no puede cobrar otra
+ * cosa que lo que dice `orders.total_cents`.
+ */
+export async function fetchOrderForPayment(orderId: string): Promise<{
+  shippingCents: number;
+  discountCents: number;
+  totalCents: number;
+  items: Array<{
+    sku: string;
+    title: string;
+    quantity: number;
+    unitPriceCents: number;
+    brandName: string | null;
+  }>;
+} | null> {
+  const supabase = createAdminClient();
+  const { data: o } = await supabase
+    .from('orders')
+    .select('status, shipping_cents, discount_cents, total_cents')
+    .eq('id', orderId)
+    .maybeSingle();
+  // Sólo se cobra un pedido pendiente (un reintento viejo no re-cobra uno pagado/cancelado).
+  if (!o || o.status !== 'pending') return null;
+  const { data: rows } = await supabase
+    .from('order_items')
+    .select('product_name, brand_name, variant_sku, quantity, unit_price_cents')
+    .eq('order_id', orderId);
+  if (!rows || rows.length === 0) return null;
+  return {
+    shippingCents: Number(o.shipping_cents),
+    discountCents: Number(o.discount_cents),
+    totalCents: Number(o.total_cents),
+    items: rows.map((r) => ({
+      sku: r.variant_sku,
+      title: `${r.brand_name ? `${r.brand_name} ` : ''}${r.product_name}`,
+      quantity: r.quantity,
+      unitPriceCents: r.unit_price_cents,
+      brandName: r.brand_name,
+    })),
+  };
+}
+
+/** ¿Ya existe un pedido con esta clave de idempotencia de este usuario? */
+export async function orderExistsForKey(
+  userId: string,
+  idempotencyKey: string,
+): Promise<boolean> {
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from('orders')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('idempotency_key', idempotencyKey)
+    .maybeSingle();
+  return !!data;
 }

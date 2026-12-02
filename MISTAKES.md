@@ -9411,3 +9411,64 @@ Estos NO se han cometido en este proyecto pero son típicos del rubro y vale ten
 
 **Regla preventiva:** (a) si el único cambio es el tono de una pieza lisa (marco, lente), hacerlo por código con una máscara y NO tocar nada más, así el sello queda píxel por píxel; usar Gemini sólo para formas, patrones o rehacer una pieza; (b) tocar sólo lo que el founder nombró, y mostrar tira de tonos A/B/C; (c) antes de entregar una foto retocada, ponerla al lado de la oficial y mirar sello, texto y bordes, no sólo el color; (d) separar marco azul saturado de lente gris violácea por saturación (marco S>0,30; lente S<0,30), no por tono.
 
+## 2026-11-28 — Cerré el caso del Netaglio en ML sin mirar la forma, que estaba en el mismo pendiente
+
+**Qué pasó:** al revisar los pendientes de ML caso por caso, presenté el del Netaglio sólo como "descripción vieja" y lo di por cerrado cuando la descripción coincidió. El pendiente anotado en DATOS_PENDIENTES también pedía cambiar la forma: la ficha de ML seguía en "Cuadrada" (el founder dijo rectangular). Lo detecté al releer el archivo en el caso siguiente.
+
+**Causa raíz:** armé la lista de casos desde mi resumen y verifiqué sólo el dato que había nombrado, sin releer la línea completa del pendiente.
+
+**Regla preventiva:** antes de presentar o cerrar un pendiente, releer su entrada en DATOS_PENDIENTES y verificar por API cada punto que menciona.
+
+## 2026-11-28 — Cratur: dije que AGY había inventado piezas en el frente cuando parte de eso existía en la foto original
+
+**Qué pasó:** al revisar la primera tirada avisé que en el frente había "inventado piezas doradas grandes en las esquinas". La zona triangular bajo la bisagra ya estaba en la original (es la patilla vista a través del plástico transparente); lo agregado de más era el dorado en el borde superior. La segunda instrucción le pidió no pintar esa zona. Lo aclaré en la entrega.
+
+**Causa raíz:** comparé las dos imágenes ampliadas sin interpretar qué era cada forma gris de la original en un armazón transparente.
+
+**Regla preventiva:** en armazones transparentes, antes de calificar algo como inventado, identificar en la original qué piezas se ven a través del plástico.
+
+## 2026-11-28 — Cratur: gasté el cupo de imágenes de AGY en un cambio sutil de tono que casi no se aplicó
+
+**Qué pasó:** para "un tono más claro" lancé 4 generaciones en paralelo pidiendo códigos de color cercanos al actual; la v2 salió igual a la original. Al repetir con un pedido más fuerte se agotó el cupo (429) y quedó una de las dos versiones sin generar.
+
+**Causa raíz:** no apliqué lo ya registrado (2026-11-21): un cambio de tono en una pieza lisa se resuelve mejor por código; y lancé las cuatro sin probar antes con una cuánto cambia AGY.
+
+**Regla preventiva:** para ajustes sutiles de tono, avisar de entrada que conviene el ajuste por código y ofrecerlo; si va con AGY, probar una imagen, medir el color y recién entonces lanzar el resto.
+
+## 2026-11-30 — Consulté una columna que no existe (`products.product_type`) por no mirar el esquema
+
+**Qué pasó:** al buscar cómo estaban cargados los SKU de los productos Reef, el primer SELECT falló porque supuse la columna `product_type`. Lo rehíce sin ella; no se escribió nada en la base.
+
+**Causa raíz:** armé la consulta de memoria en vez de partir de una que ya había funcionado o de mirar un seed.
+
+**Regla preventiva:** antes de usar una columna que no consulté en la sesión, copiarla de un seed reciente o de `information_schema.columns`.
+
+## 2026-11-30 — Entregué descripciones de ML con una afirmación óptica sin validar y la C3 se publicó así
+
+**Qué pasó:** en la hoja del Reef 5280 escribí que el clip polarizado reduce los reflejos "del asfalto, el agua y los vidrios". El founder publicó la C3 con ese texto. Al cargar la web, `optical-expert` marcó que en vidrios verticales no se puede asegurar. Se corrigió en la web y en la hoja; en ML queda hasta que el founder lo cambie.
+
+**Causa raíz:** salteé el disparador de CLAUDE.md ("afirmación técnica óptica para publicar → optical-expert antes") porque lo traté como copy de rutina; sólo lo apliqué en la carga web.
+
+**Regla preventiva:** pasar por `optical-expert` las descripciones de ML antes de entregarlas cuando mencionan cómo funciona una lente (polarizado, filtro, uso nocturno, compatibilidad). Frase segura para polarizados: "reduce los reflejos del asfalto y el agua".
+
+## 2026-12-02 — Lancé AGY con un nombre de modelo de memoria y falló (segunda vez en dos días que adivino un nombre)
+
+**Qué pasó:** usé `gemini-3.8-flash-high`, que ya no existe; AGY devolvió error sin generar nada. Corregí con `agy models` y el resultado salió. Es el mismo patrón del 2026-11-30 (columna `product_type` supuesta).
+
+**Causa raíz:** reutilicé de memoria un nombre (columna, modelo) que cambia entre sesiones.
+
+**Regla preventiva:** antes de la primera llamada de la sesión a una herramienta con nombres propios (columnas, ids de modelo), listarlos (`agy models`, `information_schema`) o copiarlos de algo que funcionó hoy.
+
+## 2026-12-02 — Seed 222: un alias inválido en el SELECT de verificación hizo fallar toda la tanda y lo anuncié como registrado sin haberlo escrito
+
+**Qué pasó:** al aplicar el seed del Reef 5273 junté el INSERT y el SELECT de verificación en una sola consulta; el alias `5280_linkea` empieza con un número y Postgres rechazó todo el texto. Confirmé con un SELECT que no quedó nada a medias y reapliqué. En el cierre dije que el error estaba en MISTAKES.md y no lo estaba.
+
+**Causa raíz:** no probé el SELECT de verificación aparte y di por hecho un registro sin hacer el Edit.
+
+**Regla preventiva:** aliases de columna siempre con letra inicial (o entre comillas); si una tanda falla por sintaxis, comprobar primero con un SELECT qué quedó aplicado; y no decir "registrado" hasta ver el Edit confirmado.
+
+# Notas finales
+
+- Este archivo NO es para criticarse. Es para no repetir errores.
+- Mistakes pequeños también cuentan. Lo importante es el patrón, no el incidente.
+- El acto de documentar un mistake es parte de la solución.

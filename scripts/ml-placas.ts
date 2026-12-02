@@ -54,7 +54,7 @@ import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import sharp from 'sharp';
+import sharp, { type OverlayOptions, type Sharp } from 'sharp';
 
 import { buscarReferencia, trasladarPartes } from './lib/placas-anclas';
 import { placaCalloutsV2, textoCalloutV2 } from './lib/placas-callouts-v2';
@@ -575,7 +575,7 @@ async function placaLentes(
 ): Promise<void> {
   const bandaAlto = Math.round(ML * 0.18);
 
-  let base: sharp.Sharp;
+  let base: Sharp;
   if (lifestyle) {
     const fondo = await sharp(lifestyle)
       .rotate()
@@ -751,7 +751,7 @@ async function placaGarantia(destino: string, items: string[], titulo: string): 
       letter-spacing="${tituloPx * 0.02}" fill="${NEGRO}" text-anchor="middle">${escaparXml(titulo)}</text>
     ${filas}`;
 
-  const capas: sharp.OverlayOptions[] = [{ input: svgWrap(contenido, ML, ML), left: 0, top: 0 }];
+  const capas: OverlayOptions[] = [{ input: svgWrap(contenido, ML, ML), left: 0, top: 0 }];
   if (logo) {
     capas.push({
       input: logo,
