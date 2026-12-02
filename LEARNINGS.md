@@ -56,6 +56,44 @@
 
 **Detalles operativos:** (1) el CLI `agy` ya no lista ningún modelo de imágenes (sólo los de texto "Argon/Hydrogen"): ir directo a la app. (2) En la app de Gemini el botón de descarga aparece al pasar el mouse sobre la imagen; si el clic abre una vista previa en vez del diálogo de guardado, `cmd+w` cierra también la ventana de Gemini: recuperarla con el menú Ventana > Traer todo al frente. (3) Siempre mirar la imagen generada (zoom) contra la foto real antes de aceptarla; el primer pase tenía las lentes demasiado claras. (4) Al editar un detalle de una foto de producto (Cinema CRY: sacar la corona de la patilla y poner VULK en la bisagra), Gemini puede deformar OTRO texto pequeño de la imagen, como la marca grabada en la lente ('Vulk P' salió 'P VULK' al revés): hacer zoom a todas las marcas, y si cambiaron, repetir en el mismo chat pidiendo esa marca "idéntica a la imagen 1" sin tocar nada más; con un segundo pase quedó bien. (4b) Los sellos grabados de Vulk en la lente ('Vulk P') van SIEMPRE en la lente del ojo derecho; una foto de catálogo de un revendedor puede tenerlos del otro lado, así que verificarlo contra la foto de frente del fabricante antes de editar. Si el sello cae en la lente que no corresponde y casi no se ve, borrarlo con un relleno por promedio de los píxeles oscuros vecinos (numpy/PIL, sin OpenCV) en vez de pedírselo otra vez a Gemini. (4c) Para RECOLOREAR un modelo con muestras de otro modelo: pegar PRIMERO las dos muestras de color (decir 'solo muestras de color, no uses su forma ni su diseño'), después la foto a editar al final, y pedir 'repintar SOLO esos dos colores, todo lo demás idéntico'. Con la foto a editar primera y las muestras después, Gemini redibujó el anteojo como el modelo de la muestra; sin muestras (sólo códigos de color en palabras) el resultado quedó pálido y blanquecino. (4d) Para ajustar la INTENSIDAD de un recoloreo ('un poco más oscuro'), pedir un punto intermedio con un código de color (el primer 'un escalón más oscuro' se pasó); y al pasar de una vista a otra en el mismo chat, volver a pegar la imagen base: referirse a ella como 'la imagen 3' hizo que Gemini devolviera otra vista y otro modelo. (5) En la edición de color (patillas del BROWN del Crimson) también puede cambiar el color de lo que no se pidió tocar (el frente se oscureció): aclarar "el frente queda EXACTAMENTE igual que en la original".
 
+## 2026-12-02 — Validar el GTIN antes de cargarlo
+
+Los códigos de ML pueden traer un typo: el 7795394261169 del Reef 5296 no cierra el dígito verificador EAN-13 (suma ponderada de los 12 primeros dígitos: el check tiene que ser el que completa a múltiplo de 10), y los Reef ya cargados empiezan con 7790394. Si no valida, no se guarda y se pide mirar la caja. Nadie del código lo consume, así que omitirlo no rompe nada.
+
+## 2026-12-02 — Hacer que un negro "brillo" se vea brillo: AGY con un modelo hermano de Rusty como referencia
+
+**Qué funcionó:** para el Malice SBLK (foto mate), se pasó a AGY la foto a editar y, como referencia SÓLO del acabado, el Blozon SBLK (otro cuadrado masculino de Rusty con brillo real), pidiendo cambiar una sola cosa (acabado del marco y patillas) y conservar remaches, chapita, textos, lentes y fondo. Salió negro profundo con reflejos de estudio, con la chapita RUSTY intacta. Salida a 1376×768 (cambia la relación de aspecto de 900×442): los kits se arman igual, pero el perfil puede salir con la pose algo distinta.
+
+**Lente degradé en el frente:** las fotos de frente de Rusty traen un degradé de lente que no está en el perfil. Para igualarlo, medir ambos (acá #3E3E3E a #7E7F7E contra #4C4C4B plano) y pasar a AGY la foto de perfil como referencia más el hex; quedó en #4A4A48 a #4C4B48.
+
+**Operativo:** el CLI cambió sus modelos: usar `agy models` y el id actual (`gemini-4-neon-high`); un 503 "No capacity" del modelo de imágenes se resuelve reintentando. Buscar la referencia en la base: `SELECT ... WHERE frame_color ILIKE '%brillo%'` y bajar la foto del bucket `products`.
+
+## 2026-11-30 — Carga de un modelo con sistema nuevo (clip-on): agentes de SEO y catálogo en paralelo con alcances separados
+
+**Qué funcionó:** pedir a `seo-strategist` slug, meta y copy, y a `catalog-loader` sólo esquema, colores, imágenes y escala (con `__SLUG__` como marcador), corrió en ~3 min sin pisarse y cada uno detectó algo distinto antes del seed.
+
+**Ojo:** los colores nuevos de `variant-label.ts` y los scale overrides recién se ven en producción después del deploy, mientras que los datos del seed aparecen enseguida: conviene cargar y pushear en la misma tanda, o avisarlo.
+
+## 2026-11-30 — Reef: las fotos de todos los colores salen de ids consecutivos de la ficha
+
+**Qué funcionó:** la ficha de reefeyewear.com sólo muestra las fotos del color elegido (y el pedido AJAX de las otras combinaciones vuelve vacío), pero los ids de imagen son consecutivos: dos por color (3/4 y frente), en orden C1 a C4 (5280: 6322 a 6329). Se bajan como `/<id>-thickbox_default/<modelo>.jpg` (1100×1422) y se verifican en una hoja de contacto.
+
+**Además:** antes de decidir si rehacer placas de publicaciones existentes, mirar las que tienen puestas: acá mostraban medidas distintas a las del founder. En modelos viejos (sección "oportunidades", ej. 5273) puede haber una sola foto por color (3/4) y ninguna de frente: contar las imágenes antes de asumir el par.
+
+## 2026-11-28 — Armazón cristal que se ve gris: la app de Gemini con una foto cristal de catálogo como referencia
+
+**Qué funcionó:** para que el frente del Cratur se viera incoloro, en la app de Gemini se pegó primero una foto frontal de un armazón cristal (Rusty Xold CRY) aclarando "SOLO referencia de transparencia, no uses su forma" y después la foto a editar, una vista por chat. La vista de perfil mejoró mucho en el primer intento (sin reflejos oscuros, bordes suaves; corona y patillas iguales).
+
+**Límite:** la vista de frente casi no cambió en el primer intento: hay que medir o mirar ampliado antes de darla por buena y pedir el cambio "que se note a simple vista" en el mismo chat (la segunda pasada sí aclaró). El pedido de texto se puede mandar en segundo plano, pero pegar imágenes y **copiar la imagen generada** requieren control de pantalla (el botón aparece sólo al pasar el mouse; "Copiar respuesta" copia vacío): no soltar el control hasta tener la imagen guardada. Antes de armar placas con fotos generadas, borrar las motas sueltas del fondo (grupos de menos de 30 píxeles no blancos sin nada alrededor): se ven al ampliar la portada. Para varios colores de un modelo, un script con los mismos callouts y las anclas por color (`--a1..--a4`) arma todos los kits de una pasada; después se revisan los puntos con un recorte de las cuatro placas 03 lado a lado.
+
+## 2026-11-28 — AGY vuelve a editar fotos de producto: recolorear piezas con referencia de otra variante
+
+**Qué funcionó:** para el Vulk Cratur CRY (patillas de gris oscuro a dorado claro brillante), `agy` generó cada vista en ~2 min, en paralelo y sin tomar la pantalla. Lo que más acercó el tono fue pasar como referencia la foto oficial de OTRA variante con la misma patilla, aclarando "sólo el tono; el nuestro es brillante", más una foto real recortada sólo al anteojo (sin la pantalla de la notebook que salía detrás).
+
+**Cómo se usa:** una carpeta por vista dentro del scratchpad (base a editar + referencias), `agy --dangerously-skip-permissions --model gemini-3.8-flash-high --add-dir <carpeta> --print "<instrucción>" --print-timeout 8m < /dev/null`, pidiendo "usá tu modelo de GENERACION/EDICION de imágenes, sin Python ni recortes" y "cambiá UNA sola cosa". Verificar con recortes ampliados antes/después, `git status` igual al previo, y fondo a 255 (AGY deja 252-254). Reemplaza la nota del 2026-11-17 de que el CLI ya no genera imágenes: probar AGY primero y usar la app de Gemini si da 429.
+
+**Límite:** el texto grabado diminuto (patilla del fondo) sigue saliendo ilegible aunque se pida conservarlo. El cupo de imágenes se agotó a las ~7 u 8 generaciones del día (429, ~5 h). Para "un tono más claro" sobre una foto ya aprobada, lo que funcionó fue ajustar por código sólo el metal (máscara por color cálido, `r - b` entre 8 y 20 como borde; el plástico transparente es neutro o azulado), ofrecido como opción aparte: corona, letras y nitidez quedan iguales.
+
 ## Qué es este archivo
 
 El opuesto de `MISTAKES.md`. Documenta **qué funciona bien** — patrones, approaches y decisiones que produjeron buenos resultados.

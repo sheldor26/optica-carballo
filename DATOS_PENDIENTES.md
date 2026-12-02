@@ -751,7 +751,7 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 ## Vulk Reporter MBLU/DRT25 POL, SKU 194162 (2026-11-21, kit hecho)
 - [ ] **Mirar las placas del Reporter contra tu unidad** (marco azul marino y lentes oscuras hechos en Gemini); si querés las lentes aún más oscuras o el marco en otro tono, avisame. Bloquea: nada.
 - [x] **Publicar en ML:** hecho (item MLA1866713114, variación 208655229341, $95.097, stock 2, verificado por API 2026-11-21). Falta el **GTIN**; no bloquea el seed 216.
-- [ ] **ML, campo "Diseño" de la variación azul:** quedó "MBLUE - Azul Mate"; las otras variaciones dicen "Anteojo Cuadrado". Corregirlo en la publicación (afecta el filtro por forma en ML, no la web). Bloquea: nada.
+- [x] **ML, campo "Diseño" de la variación azul:** corregido y verificado el 2026-11-28 (ver abajo).
 - [x] **SKU:** Vulk publica 129261; cargado el tuyo, 194162 (seed 216 aplicado 2026-11-21).
 - [ ] **Peso del Reporter MBLU:** Vulk publica 24,7 g; pesalo con balanza y pasame el número (hoy la ficha va sin peso). Bloquea: el chip de peso de esa variante.
 - [x] **Reporter LGREY/DRT03 (SKU 129260):** el founder confirmó 2026-11-21 que la lente es gris degradé; corregido a `gris-degrade` y agregado el label "Gris claro" para el armazón.
@@ -759,16 +759,22 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 
 ## Vulk Netaglio (receta), 3 variantes: MRED 125576, MBLK 125571, CRY 125572 (2026-11-24, kits de ML hechos)
 - [x] **Medidas, peso, forma y género:** pasados el 2026-11-24 (51-20-140, alto 46, ancho 144, 17,9 g, rectangular, unisex, G-Flex, bisagras metálicas flex).
+- [x] **Medidas del Reporter (ML vs web):** resuelto el 2026-11-28: valen 55-11-138 (pasaste las variantes viejas de ML a esas medidas).
+- [x] **ML, "Diseño" de la variante azul del Reporter:** corregido a "Anteojo Cuadrado" y verificado por API el 2026-11-28.
+- [ ] **ML, dos tipeos de medidas del Reporter:** negro mate lente gris oscuro dice ancho de lente "55 cm" (va 5,5); la de lente verde degradé dice varilla "138 cm" (va 13,8). Releído el 2026-11-28 después de tu "listo": siguen igual. Bloquea: nada.
+- [x] **ML, SKU mal tipeados:** corregidos (112938 y 969777) y verificados por API el 2026-11-28.
+- [ ] **ML, variantes sin stock del Reporter:** códigos universales que parecen de relleno (7894561230074, 7894561230081) y la gris claro con "Modelo detallado" MBLK/DRT04 y color de lente "LGREY/DRT03". Corregir antes de reponerlas. Bloquea: nada.
 - [x] **Link de la publicación de ML:** pasado el 2026-11-25 (`MLA1664343869`, 3 variaciones). Los `variation_code` salieron de la página; falta confirmar SKU y stock de CRY por la API cuando Supabase vuelva. Bloquea: el seed hasta esa verificación.
-- [ ] **Descripción de ML del Netaglio:** la actual tiene "liviano" y tuteo y la forma figura "Cuadrada" (vos dijiste rectangular). Decime si pegás la nuestra y si cambiás la forma en la ficha. Bloquea: nada.
-- [ ] **GTIN** de cada variante. Bloquea: nada.
+- [x] **Descripción de ML del Netaglio:** pegada por vos y verificada por API el 2026-11-28.
+- [ ] **Forma en la ficha de ML del Netaglio:** sigue "Cuadrada"; va "Rectangular" (lo que dijiste). Bloquea: nada.
+- [ ] **GTIN (leído por API 2026-11-28):** CRY tiene 008869986893 (dígito verificador correcto); MBLK tiene "00125571", que es el SKU con dos ceros y no pasa el dígito verificador; MRED vacío. Cargar el código de barras de la etiqueta o declarar que no tiene. Bloquea: nada.
 - [ ] **Placas:** mirá las de `SUBIR-vulk-netaglio-{mred,mblk,cry}/ml` y decime si querés liso el grabado tenue de la patilla del fondo (roja y transparente). Bloquea: nada.
 
 ## Rusty Zubia (sol), 3 variantes: C1 970020, C2 970021, C3 970022 (2026-11-25, kits de ML hechos, seed 217 en borrador)
 - [x] **C1 publicado en ML** (item simple `MLA4239644536`, $138.912, stock 3; leído de la página el 2026-11-25).
 - [x] **Links de ML de C2 (970021) y C3 (970022):** no hace falta que los pases (decisión del founder, 2026-11-25): se rastrean por SKU con la API cuando Supabase vuelva.
-- [ ] **ML, "Material de la varilla" del Zubia:** dice Acetato; las patillas son de metal con terminales de acetato (Rusty). Corregilo en la ficha de ML si querés que coincida con la web. Bloquea: nada.
-- [ ] **GTIN** de cada variante. Bloquea: nada.
+- [x] **ML, "Material de la varilla" del Zubia:** puesto "Metal/Acetato" por vos y verificado por API el 2026-11-28 (3/3).
+- [ ] **GTIN** de cada variante: en ML declaraste "Otra razón" (leído por API 2026-11-28); cargarlo sólo si la etiqueta trae código de barras. Bloquea: nada.
 - [ ] **Peso:** Rusty publica 18,8 g y lo cargo como dato (regla 7); si lo pesás y es otro, avisame. Bloquea: nada.
 - [ ] **Placas:** mirá las de `SUBIR-rusty-zubia-c1|c2|c3/ml` (el sello "POLARIZED" de la lente es de fábrica). Bloquea: nada.
 - [ ] **Terminales de acetato:** en las fotos cambian de color por variante (carey claro, carey oscuro, verde jaspeado). No las cargué como dato porque no las describiste; decime si querés que figuren. Bloquea: nada.
@@ -776,21 +782,71 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 ## Rusty Decloc (sol), 3 variantes: C1 970030, C2 970031, C3 970032 (2026-11-25, kits de ML hechos)
 - [x] **C1 del Decloc publicado en ML** (item simple `MLA2322131483`, $138.912, stock 1; leído de la página el 2026-11-25).
 - [x] **C2 y C3 del Decloc en ML:** publicados y cargados (2026-11-26).
-- [ ] **ML, "Material de la varilla" del Decloc:** dice Acetato; son de metal con terminales de acetato. Corregilo si querés que coincida con la web (igual que el Zubia). Bloquea: nada.
-- [ ] **GTIN** de cada variante. Bloquea: nada.
+- [x] **ML, "Material de la varilla" del Decloc:** puesto "Metal/Acetato" por vos y verificado por API el 2026-11-28 (3/3).
+- [ ] **GTIN** de cada variante: en ML declaraste "Otra razón" (leído por API 2026-11-28); cargarlo sólo si la etiqueta trae código de barras. Bloquea: nada.
 - [ ] **Lente de C3:** dijiste "gris oscuro"; la foto de Rusty se ve con un leve degradé. Cargo `gris-oscuro` (sin degradé) siguiéndote a vos; avisame si es degradé. Bloquea: nada.
 - [ ] **Placas:** mirá las de `SUBIR-rusty-decloc-c1|c2|c3/ml`. Bloquea: nada.
 
 ## Rusty Xold SIENNA/902 LTD (sol), SKU 126420 (2026-11-25, kit de ML hecho, seed 220 en borrador)
-- [ ] **Confirmar que NO es polarizada** (código `SIENNA/902 LTD`, sin POL; el seed la carga `polarized:false`). Bloquea: el seed 220.
+- [x] **Xold Sienna no es polarizada** (confirmado 2026-11-26) y tiene antirreflejo en la cara interna de la lente.
 - [x] **Color real de la unidad:** confirmado con fotos el 2026-11-26: marrón caramelo translúcido.
-- [ ] **Publicar en ML** (o avisarme; rastreo por SKU 126420 con la API cuando vuelva Supabase). Bloquea: el seed 220 (precio, stock, `item_id`).
-- [ ] **GTIN.** Bloquea: nada.
-- [ ] **Graduación del Xold de sol:** el seed 220 no afirma que admita lentes con graduación (no pude ver el copy actual); si el Xold de sol se puede graduar, decime y lo restituyo. Bloquea: nada.
+- [x] **Publicar el Xold Sienna en ML:** hecho (2026-11-26).
+- [ ] **GTIN:** en ML declaraste "Otra razón" (leído por API 2026-11-28); cargarlo sólo si la etiqueta trae código de barras. Bloquea: nada.
+- [ ] **Graduación del Xold de sol:** la web ya decía "apto para lentes graduados" (todas las variantes); el seed 220 lo mantiene. Si no es así, avisame. Bloquea: nada.
 - [x] **Fotos del Xold Sienna:** resuelto con la versión final del 2026-11-26.
 
 ## 2026-11-26: Supabase volvió
 - [x] **Carga web de Zubia, Decloc y Netaglio:** hecha el 2026-11-26 (seeds 217, 219 y 218).
-- [ ] **ML, Zubia C3 (`MLA4239632260`):** el color del armazón dice "Gris Degrade" y el de la lente "Plateados": están invertidos. Corregirlo en ML. Bloquea: nada (la web usa tu dato).
-- [ ] **Publicar el Xold Sienna (126420)** en ML: no figura. Bloquea: el seed 220.
+- [x] **ML, Zubia C3 (`MLA4239632260`):** corregido por el founder y verificado por API el 2026-11-28 (armazón "C3 - Plateados", lente "C3 - Gris Degrade").
+- [x] **Xold Sienna publicado en ML** (`MLA4244494400`) y cargado en la web (seed 220, 2026-11-26).
 - [x] **Xold Sienna: fotos elegidas** (2026-11-26): opción B (fábrica con color ajustado al real). Kit final hecho.
+
+## Vulk Cratur (receta), 4 colores: 113120 MBLK, 113121 CRY, 113122 MBLU, 113123 LBLUE (2026-11-28, kits y descripciones hechos, sin carga web)
+- [x] **Datos:** 53-19-145, alto 49, ancho 144, 17 g, cuadrado, unisex, frente G-Flex, patillas de acero con terminal de goma ajustable, bisagras integradas sin flex, mono/bi/progresivos (pasados el 2026-11-28).
+- [x] **Publicaciones:** `MLA1896405660` (CRY, MBLU, LBLUE) y `MLA1896503994` (MBLK).
+- [ ] **Actualizar fotos y descripciones en ML** (hoja `marketing/placas-ml/PUBLICACION-vulk-cratur.md`) y avisar. Bloquea: la carga en la web.
+- [ ] **Ficha de ML:** forma "Rectangular" va "Cuadrada"; las 3 variantes sin SKU (113121, 113122, 113123); la MBLK dice "00113120". Bloquea: nada.
+- [ ] **GTIN** de cada color. Bloquea: nada.
+
+## Rusty Malice (sol), 3 variantes: 128902, 128900, 128901 (2026-12-02, placas y descripciones hechas; ya en web y en ML)
+- [ ] **Actualizar las 3 publicaciones de ML** con las placas nuevas y la descripción de `marketing/placas-ml/PUBLICACION-rusty-malice.md`. Bloquea: nada.
+- [ ] **Ficha de ML:** género "Hombre", "Con lente polarizada" (Sí en las dos S10, No en REVO BLUE) y SKU 128902 / 128900 / 128901. Bloquea: nada.
+- [ ] **Fotos de mejor calidad:** las tuyas son de 900 px; si querés más nitidez hay que pedirlas al distribuidor. Bloquea: nada.
+- [ ] **Lente plana en los frentes:** el SBLK brillo ya la tiene; el frente del MBLK/S10 (web y ML) conserva el degradé. ¿Lo igualo? Bloquea: nada.
+- [ ] **SBLK con brillo (AGY):** mirá `marketing/placas-ml/SUBIR-rusty-malice-sblk-s10-brillo` y decime si lo usamos; si sí, reemplazo también las 2 fotos de la web. Bloquea: nada.
+
+## Reef 5296 C005 (receta, hombre) (cargado en la web 2026-12-02, seed 223; ML `MLA4266657904`)
+- [x] **Publicado en ML y cargado en la web.**
+- [ ] **GTIN de ML dudoso:** dice 7795394261169 y no pasa el dígito verificador (debería terminar en 0); mirá el código de barras de la caja y corregilo en la ficha. Bloquea: nada.
+- [ ] **Peso y SKU real** (uso `REEF5296-C05`). Bloquea: el dato de peso.
+
+## (historial) Reef 5296 C005, antes de publicar
+- [ ] **Publicar en ML** y pasar el link (precio y stock). Bloquea: la carga en la web.
+- [ ] **SKU** (propuesto `REEF5296-C05`) y **peso**. Bloquea: el dato de peso.
+- [ ] **Material del frente:** Reef lo indica como Grilamid TR90 y vos dijiste plástico; lo usé en las placas y la descripción, avisame si no. Bloquea: nada.
+
+## Reef 5273 C04 Clip-on (receta, metal, hombre) (cargado en la web 2026-12-02, seed 222; ML `MLA4259453252`)
+- [x] **Publicado en ML y cargado en la web.**
+- [ ] **Ficha de ML:** género "Hombre" y forma "Cuadrada" (hoy "Sin género" y "Rectangular"); SKU `REEF5273-C04`. Bloquea: nada.
+- [ ] **Peso y foto de frente** (con AGY o propia). Bloquea: nada.
+- [ ] **Revisar la forma del Reef 5280:** se cargó como rectangular (pasaste "rectangular / cuadrado"); si preferís cuadrado, lo cambio. Bloquea: nada.
+
+## (historial) Reef 5273 C04, antes de publicar
+- [ ] **Foto de frente:** Reef no la tiene; mandá una foto real o pedí que la genere con AGY/Gemini. Bloquea: la placa 02 y la galería web.
+- [ ] **¿El clip es rebatible?** En la foto aparece levantado y Reef lo describe así; si es correcto, lo sumo al texto. Bloquea: nada.
+- [ ] **Publicar en ML** y pasar el link (precio y stock). Bloquea: la carga en la web.
+- [ ] **SKU** (propuesto `REEF5273-C04`) y **peso**. Bloquea: el dato de peso.
+
+## Reef 5280 Clip-on (receta, aluminio, hombre), 4 colores C1 a C4 (2026-11-30, cargado en la web, seed 221)
+- [x] **Carga web:** aplicada y verificada el 2026-11-30.
+- [ ] **Decir "subí"** para publicar el nombre correcto de los colores y el tamaño de las fotos (hasta entonces producción muestra los nombres sin tildes ni "con"). Bloquea: que la ficha se vea prolija.
+- [ ] **C3 en ML:** la descripción publicada dice "reflejos del asfalto, el agua y los vidrios"; sacar "y los vidrios" (corregido en la hoja). Bloquea: nada.
+- [x] **Datos:** 52-17-148, alto 46, ancho 146, aluminio, doble puente, clip polarizado UV400 cat 3 con imanes, bisagras metálicas sin flex, plaquetas.
+- [x] **C3 publicada** (`MLA4259424182`, stock 2, $240.790; verificada por API el 2026-11-30).
+- [ ] **SKU** de los 4 colores: cargo `REEF5280-C01` a `C04` (convención Reef); si tienen código real, pasámelo. Bloquea: nada.
+- [ ] **Peso.** Bloquea: el dato de peso en la ficha.
+- [x] **Placas nuevas en C1, C2 y C4:** subidas y verificadas (2026-11-30).
+- [ ] **Descripciones de C1, C2 y C4:** siguen las viejas; las nuevas están en `marketing/placas-ml/PUBLICACION-reef-5280.md`. Material "Aluminio", género "Hombre" en las 4. Bloquea: nada.
+- [ ] **ML, color de la C3:** dice clip "Cristal Azul Oscuro" y vos dijiste gris oscuro (Reef indica lente acrílica). Bloquea: nada.
+- [ ] **GTIN:** C1 y C4 tienen el mismo (7791394256267); mirar las etiquetas. Bloquea: nada.
+- [ ] **Progresivos y bifocales:** los dejé como en tus publicaciones actuales; confirmalo. Bloquea: nada.

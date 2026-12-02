@@ -445,6 +445,24 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'rusty-dapper/DAPPER_ORANGE_118_p.jpg': 1.15,
   'rusty-dapper/DAPPER_ORANGE_118_f.jpg': 1.0,
 
+  // Rusty Xold SIENNA (seed 220): fotos 2000×1333 con el anteojo al ~91% del ancho;
+  // se bajan a ~85% para quedar dentro del 80–90% y acordes a las otras variantes.
+  'rusty-xold/perfil-sienna.jpg': 0.93,
+  'rusty-xold/frente-sienna.jpg': 0.93,
+
+  // Reef 5280 receta clip-on (seed 221): el clip separado llena casi todo el alto del perfil.
+  // Verificado en el grid de receta (2026-11-30): a 0.93 quedaba más angosto que los vecinos; perfil 1.05.
+  'reef-5280-receta/perfil-c01.jpg': 1.05,
+  'reef-5280-receta/frente-c01.jpg': 0.93,
+  'reef-5280-receta/perfil-c02.jpg': 1.05,
+  'reef-5280-receta/frente-c02.jpg': 0.93,
+  'reef-5280-receta/perfil-c03.jpg': 1.05,
+  'reef-5280-receta/frente-c03.jpg': 0.93,
+  'reef-5280-receta/perfil-c04.jpg': 1.05,
+  'reef-5280-receta/frente-c04.jpg': 0.93,
+
+  // Reef 5296 receta (seed 223): sin override; verificado en el grid de receta (a 0.93 quedaba más chico que los vecinos).
+
   // Vulk Reporter — sub-regla 15 post-carga: perfil 1.15 / frente 1.0 (foto
   // studio estilo Zaedit/Dapper). Pendiente verificación visual del founder.
   'vulk-reporter/REPORTER MBLK G GREEN PERFIL.jpg': 1.15,
