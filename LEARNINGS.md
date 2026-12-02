@@ -1,5 +1,26 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-02 — Escribir en Mercado Libre sin escribir: candado doble, cola que se retoma y un simulador que se porta mal
+
+**Qué funcionó:** para el cambio de precios en Mercado Libre se construyó TODO (ruta de la tienda, cola, pantalla) sin hacer ni una escritura real:
+- **Candado doble en la tienda:** simulacro por omisión y `aplicar` exige además `ML_PRECIOS_ESCRITURA=1` en el servidor, que no está puesta en ningún entorno; sin ella, 403 antes de leer.
+- **Cola persistente + reintentos seguros:** lo aprobado se guarda; cada intento empieza leyendo el precio de hoy y si ya está en el precio nuevo responde `ya_aplicado` y no escribe. Eso resuelve de una vez el corte de red, el lote a medias y la respuesta perdida, sin saber nunca "qué pasó" con certeza.
+- **Un Mercado Libre en memoria que se porta mal a propósito** (ignora el cambio, toca otra cosa, rechaza, no se deja leer, **escribe y corta sin contestar**) y **la ruta real de la tienda** pegada a la **pantalla real** del Optis con una base copia. Con perillas por HTTP (cortar, perder la respuesta, escritura sí/no) se recorrió a mano el caso difícil y se vio en la pantalla que no se escribía dos veces (10 escrituras, no 15).
+
+**Cómo se usa:** la ruta se separa en una función que recibe sus dependencias (`atenderPrecios(request, deps)`), así se prueba con un Mercado Libre de mentira sin tocar el código real; el servidor de mentira es un script temporal que importa esa misma función (se borra al terminar). Las pruebas contra una base real van aparte (`DATABASE_URL_PRUEBA`, sólo local) y no en `npm run lint`.
+
+**Regla:** si lo que se construye va a escribir en un sistema ajeno, se prueba primero con un simulador que sepa fallar de las maneras reales (sobre todo "escribió y no me enteré"), y la escritura nace apagada con un interruptor que no se enciende sin una decisión explícita.
+
+## 2026-12-02 — Reemplazar datos en producción: validar la herramienta nueva contra un resultado conocido, y aplicar primero sobre una copia de la nube
+
+**Qué funcionó:** para traer el OptiSys de la PC principal sin Windows se armó una réplica del export con `mdbtools` y, ANTES de usarla con los datos de hoy, se corrió sobre el `Ls.mdb` de agosto y se comparó tabla por tabla con el `optica.sqlite` que armó Windows ese día. Eso encontró dos diferencias que habrían pasado inadvertidas: `mdb-json` omite las columnas nulas y los `Single` salen con menos dígitos (239 renglones de `Ventas` caían con un centavo de diferencia). Después, el reemplazo se ensayó y se APLICÓ de verdad sobre una copia local de la nube restaurada del respaldo, y se verificó contra la nube viva (vínculos de ML, precios, conteos, stock). Recién ahí se aplicó en producción, y la verificación posterior dio idéntico al resultado probado.
+
+**Cómo se usa:** (1) montar el recurso compartido en solo lectura (`mount_smbfs -N -o rdonly //guest@IP/OPTISYS2`) y exportar una copia de `Ls.mdb`; (2) cargar en una base local aparte; (3) `pg_restore` del respaldo de la nube en una base local y correr `reemplazar-nube` con `--nube` apuntando a esa copia; (4) comparar; (5) recién entonces `--aplicar` contra la nube. El ensayo del script real bloquea la nube mientras corre: hacerlo sobre la copia evita frenar el local.
+
+**Al comparar dos bases:** no comparar filas como texto (`to_jsonb`): cada base escribe las fechas con su zona horaria y da diferencias falsas aunque las filas sean iguales (pasó con 7 tablas el 02/12). Comparar los valores tipados que devuelve el driver, y si algo da "MAL", mirar primero una fila concreta por clave antes de sospechar de los datos.
+
+**Regla:** una herramienta de migración que no se probó contra un resultado conocido no se usa en producción; y un ensayo con rollback sobre la base real bloquea a los usuarios, así que el ensayo "de verdad" va sobre una copia restaurada.
+
 ## 2026-11-28 — "No pisar con vacío" cuando a veces el vacío es un dato
 
 **Qué funcionó:** separar dos clases de columnas. Las que nunca se vacían las cuida el disparador; las que sí (turno, plazo, devolución) el código directamente no las manda en el upsert cuando la lectura falló. PostgREST sólo actualiza las claves presentes.
