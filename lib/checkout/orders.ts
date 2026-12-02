@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Attribution } from '@/lib/attribution';
 import type { ResolvedCart } from '@/lib/cart/types';
@@ -201,7 +202,7 @@ export async function createOrderFromCart(args: {
   // original). Errors quedan en marketplace_sync_errors; el cron de
   // reconcile corrige drift.
   if (!result.replay) {
-    void syncStockOutboundForVariants(reserveItems.map((it) => it.variant_id));
+    await markPendingThenSync(reserveItems.map((it) => it.variant_id));
   }
 
   // Atribución de la compra (de qué anuncio vino). Fuera de la RPC atómica a
@@ -245,12 +246,51 @@ export async function updateOrderMpPreference(args: {
  * Best-effort — errors quedan en marketplace_sync_errors via syncVariantStockToML.
  * Lazy import para no bloquear módulo en tests / type-check sin env vars ML.
  */
-async function syncStockOutboundForVariants(variantIds: string[]): Promise<void> {
+/**
+ * Corre una tarea DESPUÉS de responder, pero manteniendo viva la función en
+ * Vercel (`after`). Con un simple `void` la función serverless puede cortarse
+ * antes de avisarle el stock a Mercado Libre y el aviso se perdía.
+ */
+function runAfterResponse(task: () => Promise<void>): void {
+  try {
+    after(task);
+  } catch {
+    // Fuera de un request (tests, scripts): se dispara igual.
+    void task();
+  }
+}
+
+/**
+ * Anota el aviso a ML como pendiente (antes de responder) y recién después lo
+ * manda en segundo plano. Ver `markStockOutboundPending`.
+ */
+async function markPendingThenSync(variantIds: string[]): Promise<void> {
+  let pendingIds = new Map<string, string>();
+  try {
+    const { markStockOutboundPending } = await import(
+      '@/lib/integrations/mercadolibre/sync-stock'
+    );
+    pendingIds = await markStockOutboundPending(variantIds);
+  } catch (err) {
+    console.error('[checkout] no se pudo anotar el aviso pendiente a ML', err);
+  }
+  runAfterResponse(() => syncStockOutboundForVariants(variantIds, pendingIds));
+}
+
+async function syncStockOutboundForVariants(
+  variantIds: string[],
+  pendingIds: Map<string, string> = new Map(),
+): Promise<void> {
   try {
     const { syncVariantStockToML } = await import(
       '@/lib/integrations/mercadolibre/sync-stock'
     );
-    await Promise.all(variantIds.map((id) => syncVariantStockToML(id)));
+    await Promise.all(
+      variantIds.map((id) => {
+        const own = pendingIds.get(id);
+        return syncVariantStockToML(id, own ? { pendingIds: [own] } : {});
+      }),
+    );
   } catch (err) {
     console.error('[checkout] sync outbound ML falló', err);
   }
@@ -320,7 +360,7 @@ export async function releaseOrderStock(
   }
 
   // Devolver el stock a ML también (best-effort; el reconcile corrige drift).
-  void syncStockOutboundForVariants(valid.map((it) => it.variant_id));
+  await markPendingThenSync(valid.map((it) => it.variant_id));
 
   return { released: true };
 }
