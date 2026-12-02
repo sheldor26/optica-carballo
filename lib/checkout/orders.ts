@@ -280,6 +280,9 @@ export async function releaseOrderStock(
     .from('orders')
     .update({ stock_released_at: new Date().toISOString() })
     .eq('id', orderId)
+    // Sólo se devuelve stock de un pedido cancelado/reembolsado: nunca de uno
+    // pagado (el cron y el webhook pueden cruzarse).
+    .in('status', ['cancelled', 'refunded'])
     .is('stock_released_at', null)
     .select('id')
     .maybeSingle();

@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
   const { data: abandoned, error } = await supabase
     .from('orders')
-    .select('id, order_number')
+    .select('id, order_number, payment_status, created_at')
     .eq('status', 'pending')
     .lt('created_at', cutoff);
 
@@ -45,7 +45,18 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 
-  const orders = abandoned ?? [];
+  // Pedidos con plata de por medio no vencen a las 24 h:
+  //  - `underpaid:*` (subpago): el cliente SÍ pagó, lo resuelve una persona.
+  //  - `pending` / `in_process`: pago en efectivo o en revisión, que tarda
+  //    días; se les da hasta 5 días antes de soltar el stock.
+  const LONG_HOURS = 120;
+  const longCutoff = new Date(Date.now() - LONG_HOURS * 60 * 60 * 1000).toISOString();
+  const orders = (abandoned ?? []).filter((o) => {
+    const ps = o.payment_status ?? '';
+    if (ps.startsWith('underpaid')) return false;
+    if (ps === 'pending' || ps === 'in_process') return Date.parse(o.created_at) < Date.parse(longCutoff);
+    return true;
+  });
   let cancelled = 0;
   let stockReleased = 0;
   let failed = 0;
@@ -53,17 +64,26 @@ export async function GET(request: Request) {
 
   for (const order of orders) {
     try {
-      const { error: updErr } = await supabase
+      // Guard: no pisar si el estado O el estado de pago cambiaron entre el
+      // SELECT y ahora (p. ej. el webhook registró un subpago o un pago en proceso).
+      let cancelQuery = supabase
         .from('orders')
         .update({ status: 'cancelled' })
         .eq('id', order.id)
-        .eq('status', 'pending'); // guard: no pisar si cambió entre el SELECT y ahora
+        .eq('status', 'pending');
+      cancelQuery = order.payment_status !== null
+        ? cancelQuery.eq('payment_status', order.payment_status)
+        : cancelQuery.is('payment_status', null);
+      const { data: won, error: updErr } = await cancelQuery.select('id');
 
       if (updErr) {
         failed++;
         errors.push({ order_number: order.order_number, reason: updErr.message });
         continue;
       }
+      // Si el webhook lo pasó a «pagado» entre el SELECT y ahora, no se tocó
+      // nada: ni se cuenta como cancelado ni se devuelve stock.
+      if (!won || won.length === 0) continue;
 
       cancelled++;
 
@@ -79,7 +99,7 @@ export async function GET(request: Request) {
       if (lastEvent) {
         await supabase
           .from('order_status_events')
-          .update({ note: `Cancelado automáticamente por falta de pago (${ABANDON_HOURS}h).` })
+          .update({ note: `Cancelado automáticamente por falta de pago.` })
           .eq('id', lastEvent.id);
       }
 
