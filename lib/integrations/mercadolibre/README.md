@@ -53,6 +53,33 @@ Sólo GET a ML. Tablas (migración `20261126120000_marketplace_claims.sql`):
 `ml-ventas` además refresca (hasta 20 por corrida) estado de venta y de envío de
 las ventas de 7 a 90 días con el envío sin terminar.
 
+## Cambio de precios desde el sistema de la óptica (sin publicar, 2026-12-02)
+
+`POST /api/optisys/ml/precios` (`OPTISYS_TOKEN`) cambia **sólo el precio** de hasta 5
+publicaciones por pedido, después de que Juan lo revisó y lo aprobó en el sistema de la óptica.
+Es la ÚNICA escritura de precios a Mercado Libre del sistema: `precios-deps.ts` → `escribir`.
+
+- **Simulacro por omisión.** `{ modo: 'simular' }` lee y contesta qué mandaría, sin escribir.
+  `{ modo: 'aplicar' }` además exige `ML_PRECIOS_ESCRITURA=1` en el servidor; sin esa variable
+  (que NO está puesta en ningún entorno) contesta 403 `escritura_apagada` sin siquiera leer.
+  La respuesta trae `escritura: true|false` para que la óptica sepa si puede aplicar.
+- **No se toca** (queda `no_se_toca` con el motivo): publicaciones de catálogo, en oferta (precio
+  tachado), atadas a otra (`item_relations`), que no están activas ni pausadas por falta de stock,
+  que no son en pesos, cuyo precio de hoy no es el que Juan vio, o con colores a precios distintos.
+- **Reintentos seguros.** Si la publicación ya está en el precio pedido responde `ya_aplicado` y no
+  escribe: así un pedido cortado después de que Mercado Libre aceptó (o un lote a medias) se puede
+  repetir sin riesgo, y lo ya aplicado cuenta como hecho.
+- **Comprueba lo que hace.** Después de escribir espera, vuelve a leer y verifica que el precio
+  quedó (publicación y cada color) y que NADA más cambió (estado, título, envío, cuotas, colores,
+  condiciones). Ante la primera diferencia frena y las que faltan quedan `no_intentado`.
+- Con colores se mandan TODOS (la que falta, Mercado Libre la borra), cada uno con su id y precio.
+- La tienda no guarda nada: devuelve `antes` y `despues`, y la óptica anota el lote para poder
+  deshacerlo (deshacer es el mismo pedido al revés).
+
+Reglas en `precios.ts` (puras), ruta en `precios-ruta.ts`, dependencias reales en
+`precios-deps.ts`. Prueba sin red, con un Mercado Libre en memoria que se porta mal a propósito:
+`pnpm exec tsx --conditions=react-server scripts/ml-precios-selftest.ts`.
+
 ## Env vars necesarias (Sprint 2)
 
 ```

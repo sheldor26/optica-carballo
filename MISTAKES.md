@@ -1,5 +1,45 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-02 — Corrí la migración en la nube con la ruta del archivo en la carpeta equivocada
+
+**Estado:** ✅ Cerrado, sin daño: no cambió ningún dato.
+
+**Qué pasó:** el script que armé para aplicar `migracion-ml-precios.sql` en la nube hacía `cd ~/"Nuevo Optisys"` y leía `db/migracion-ml-precios.sql`, pero ese archivo está sólo en el worktree `precios-etapas` (sin commitear). El respaldo de la nube salió bien y el script frenó con "No such file" antes de tocar nada; reescribí la ruta y la segunda corrida aplicó y verificó (52 tablas idénticas, 3 nuevas).
+
+**Causa raíz:** asumí que el archivo estaba en la carpeta principal del Optis sin verificar dónde vive el trabajo sin commitear. El `set -e` y el orden (respaldo, snapshot y recién después aplicar) evitaron que un error de ruta llegara a la base.
+
+**Regla preventiva:** antes de armar un script que usa un archivo de un worktree, `ls` la ruta absoluta y usarla tal cual; y en scripts que tocan la nube, respaldar y verificar la entrada ANTES de abrir la conexión de escritura. No repetir el respaldo (17 MB de egress) si la corrida falló antes de escribir.
+
+## 2026-12-02 — Usé `false` como "no se sabe" y la pantalla de la cola creyó que la escritura en Mercado Libre estaba apagada
+
+**Estado:** ✅ Corregido y probado antes de publicar nada (en la rama `precios-etapas` del Optis).
+
+**Qué pasó:** al revisar la cola de precios, la última pasada (la que ya no tenía nada pendiente para mirar) contestaba `escritura: false` por omisión. La pantalla se quedaba con el último valor recibido, así que pisaba el `true` que la tienda había dicho antes y dejaba bloqueado el botón de aplicar con la escritura encendida. Los tests unitarios pasaban: cada pieza estaba bien por separado.
+
+**Causa raíz:** dos significados en un solo valor. `false` quería decir a la vez "apagado" y "no se le preguntó a la tienda". Lo encontró la prueba de punta a punta (pantalla real + ruta real + Mercado Libre simulado), no las pruebas aisladas.
+
+**Regla preventiva:** "no se sabe" es un valor propio (`null`), nunca el mismo que "no" o "apagado". Y una función que se responde en varios pasos se prueba con la secuencia completa, no sólo con cada respuesta. Corregido: `ResultadoDeLote.escritura: boolean | null`, y la pantalla sólo actualiza lo que sabía cuando llega un valor.
+
+## 2026-12-02 — Dije "no tengo acceso a la PC principal" sin intentar entrar por la red
+
+**Estado:** ✅ Cerrado (se montó el recurso compartido y se siguió).
+
+**Qué pasó:** para traer el OptiSys fresco miré sólo `/Volumes` y `mount`, vi que no había nada montado y le dije al founder que no tenía acceso y que corriera él el export en la PC. El founder contestó "si siempre lo hacemos por red". La PC contestaba el ping (192.168.0.102) y compartía `OPTISYS2` como invitado; se montó con `mount_smbfs -N -o rdonly` en un comando.
+
+**Causa raíz:** tomé "no está montado" como "no se puede llegar" y le pedí trabajo manual al founder (que es no técnico) antes de probar yo.
+
+**Regla preventiva:** antes de decir que no hay acceso a una máquina de la red local, probar: `ping` al nombre `.local`, `dns-sd -G v4 <nombre>` y `mount_smbfs -N -o rdonly //guest@<ip>/<recurso>` (solo lectura, carpeta temporal). Recién si falla, pedir la acción al founder.
+
+## 2026-11-30 — Reintento sin tope en los reclamos de ML: un 500 permanente se pedía cada hora para siempre
+
+**Estado:** 🟡 Corregido en el código (2026-11-30), sin publicar.
+
+**Qué pasó:** `claims.ts` insistía sin límite ante `network_error`, y `api-client.ts` usa ese motivo también para los 5xx. ML devuelve 500 permanente en el `/detail` de algunos reclamos cerrados: 7 quedaron con `needs_refresh=true`, unos 150 errores por día.
+
+**Causa raíz:** supuse que un error "de red" siempre es pasajero, sin mirar qué agrupa ese motivo en el cliente. La prueba exigía ese comportamiento ("con error de red, sigue"), así que no podía detectarlo.
+
+**Regla preventiva:** todo reintento sobre un dato que ya no va a cambiar tiene tope, sea cual sea el error. Antes de decidir según un motivo de error, leer qué códigos HTTP caen en él.
+
 ## 2026-11-27 — Armé la búsqueda de reclamos de ML sobre filtros no probados: habría fallado siempre con 400
 
 **Estado:** ✅ Cerrado en el código de la rama `reclamos-ml` (antes de publicarse).

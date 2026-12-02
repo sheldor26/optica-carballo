@@ -105,10 +105,10 @@ const PRESUPUESTO_MS = {
 } as const;
 const ESPERAS_429_MS = [1_000, 3_000];
 /**
- * Un error que no es de red (400, 403) probablemente se repita igual. Se
- * reintenta este tiempo desde que se vio el reclamo, por si era algo
- * corregible, y después se deja: si no, cada cerrado se volvería a pedir cada
- * hora durante meses.
+ * En un cerrado, una lectura que falla se reintenta este tiempo desde que se vio
+ * el reclamo y después se deja: si no, se volvería a pedir cada hora durante
+ * meses. Vale también para los de red y los 5xx: ML contesta 500 para siempre en
+ * el /detail de algunos cerrados.
  */
 const HORAS_DE_INSISTENCIA = 48;
 const ORDENES_EXTRA_MAX = 4;
@@ -728,9 +728,10 @@ async function armarFila(
 
   const vistoHace =
     ctx.ahora - (Date.parse(guardado?.fetched_at ?? '') || ctx.ahora);
+  // Sólo decide en los cerrados: los abiertos y las devoluciones en curso se
+  // vuelven a mirar igual (ver hayQueVolverAMirar).
   const insistir =
-    fallos.some((f) => f.error === 'network_error') ||
-    (fallos.length > 0 && vistoHace < HORAS_DE_INSISTENCIA * 3_600_000);
+    fallos.length > 0 && vistoHace < HORAS_DE_INSISTENCIA * 3_600_000;
 
   return {
     marketplace: 'mercadolibre',
