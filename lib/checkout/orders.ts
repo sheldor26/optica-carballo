@@ -321,3 +321,63 @@ export async function releaseOrderStock(
 
   return { released: true };
 }
+
+/**
+ * Importes y renglones del pedido TAL COMO QUEDARON GUARDADOS. Es la única
+ * fuente para armar el cobro en Mercado Pago: así un reintento (misma clave
+ * de idempotencia) o un cambio de carrito entre intentos no puede cobrar otra
+ * cosa que lo que dice `orders.total_cents`.
+ */
+export async function fetchOrderForPayment(orderId: string): Promise<{
+  shippingCents: number;
+  discountCents: number;
+  totalCents: number;
+  items: Array<{
+    sku: string;
+    title: string;
+    quantity: number;
+    unitPriceCents: number;
+    brandName: string | null;
+  }>;
+} | null> {
+  const supabase = createAdminClient();
+  const { data: o } = await supabase
+    .from('orders')
+    .select('status, shipping_cents, discount_cents, total_cents')
+    .eq('id', orderId)
+    .maybeSingle();
+  // Sólo se cobra un pedido pendiente (un reintento viejo no re-cobra uno pagado/cancelado).
+  if (!o || o.status !== 'pending') return null;
+  const { data: rows } = await supabase
+    .from('order_items')
+    .select('product_name, brand_name, variant_sku, quantity, unit_price_cents')
+    .eq('order_id', orderId);
+  if (!rows || rows.length === 0) return null;
+  return {
+    shippingCents: Number(o.shipping_cents),
+    discountCents: Number(o.discount_cents),
+    totalCents: Number(o.total_cents),
+    items: rows.map((r) => ({
+      sku: r.variant_sku,
+      title: `${r.brand_name ? `${r.brand_name} ` : ''}${r.product_name}`,
+      quantity: r.quantity,
+      unitPriceCents: r.unit_price_cents,
+      brandName: r.brand_name,
+    })),
+  };
+}
+
+/** ¿Ya existe un pedido con esta clave de idempotencia de este usuario? */
+export async function orderExistsForKey(
+  userId: string,
+  idempotencyKey: string,
+): Promise<boolean> {
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from('orders')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('idempotency_key', idempotencyKey)
+    .maybeSingle();
+  return !!data;
+}

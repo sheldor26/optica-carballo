@@ -1,9 +1,6 @@
 import 'server-only';
 import { Preference } from 'mercadopago';
 import { getMpClient } from './client';
-import { brandedProductName } from '@/lib/catalog/display-name';
-import type { ResolvedCart } from '@/lib/cart/types';
-import type { ShippingQuote } from '@/lib/shipping';
 import { maxInstallmentsForBrands } from '@/lib/site/installments';
 
 const SITE_URL =
@@ -124,43 +121,6 @@ async function createPreferenceFromItems(args: {
   }
 }
 
-export async function createCheckoutPreference(args: {
-  orderNumber: string;
-  payerEmail: string;
-  cart: ResolvedCart;
-  shipping: ShippingQuote;
-}): Promise<CreatePreferenceResult> {
-  const { orderNumber, payerEmail, cart, shipping } = args;
-
-  if (cart.items.length === 0) {
-    return { ok: false, error: 'Carrito vacío.' };
-  }
-
-  const items: MpItem[] = cart.items.map((it) => ({
-    id: it.variant.sku,
-    title: brandedProductName(it.brand.name, it.product.name).slice(0, 256),
-    description: `SKU ${it.variant.sku}`.slice(0, 256),
-    quantity: it.quantity,
-    unit_price: it.variant.priceCents / 100,
-    currency_id: 'ARS',
-  }));
-
-  const ship = shippingMpItem(
-    shipping.isFree ? 0 : shipping.cents,
-    shipping.zoneLabel,
-  );
-  if (ship) items.push(ship);
-
-  return createPreferenceFromItems({
-    orderNumber,
-    payerEmail,
-    items,
-    maxInstallments: maxInstallmentsForBrands(
-      cart.items.map((it) => it.brand.slug),
-    ),
-  });
-}
-
 /** Línea de un pedido ya creado (datos de `order_items`) para "retomar pago". */
 export type OrderLineItem = {
   sku: string;
@@ -180,6 +140,10 @@ export async function createCheckoutPreferenceFromOrder(args: {
   items: OrderLineItem[];
   shippingCents: number;
   shippingLabel?: string;
+  /** Descuento de cupón guardado en el pedido (`orders.discount_cents`). */
+  discountCents: number;
+  /** Total guardado en el pedido (`orders.total_cents`): es lo que se cobra. */
+  totalCents: number;
   /** Marca de cada ítem del pedido (`order_items.brand_name`), para el tope
    * de cuotas. Obligatorio a propósito: que no se pueda olvidar. */
   brands: ReadonlyArray<string | null | undefined>;
@@ -193,13 +157,44 @@ export async function createCheckoutPreferenceFromOrder(args: {
     currency_id: 'ARS',
   }));
 
-  const ship = shippingMpItem(args.shippingCents, args.shippingLabel ?? 'Envío');
-  if (ship) items.push(ship);
+  // Con cupón de descuento, Checkout Pro no admite líneas en negativo: todo el
+  // pedido (productos con descuento + envío) va en UNA línea por el total
+  // guardado. El detalle por producto queda en nuestro pedido.
+  let lines: MpItem[];
+  if (args.discountCents > 0) {
+    lines = [
+      {
+        id: 'ORDER',
+        title: `Pedido ${args.orderNumber} (con descuento)`.slice(0, 256),
+        description: 'Productos y envío con descuento',
+        quantity: 1,
+        unit_price: args.totalCents / 100,
+        currency_id: 'ARS',
+      },
+    ];
+  } else {
+    lines = items;
+    const ship = shippingMpItem(args.shippingCents, args.shippingLabel ?? 'Envío');
+    if (ship) lines.push(ship);
+  }
+
+  // Control final: lo que cobra Mercado Pago tiene que ser EXACTAMENTE el total
+  // del pedido. Si no cierra, no se cobra (mejor frenar que cobrar mal).
+  const mpCents = lines.reduce(
+    (n, it) => n + Math.round(it.unit_price * 100) * it.quantity,
+    0,
+  );
+  if (args.totalCents <= 0 || mpCents !== args.totalCents) {
+    return {
+      ok: false,
+      error: 'El importe a cobrar no coincide con el pedido.',
+    };
+  }
 
   return createPreferenceFromItems({
     orderNumber: args.orderNumber,
     payerEmail: args.payerEmail,
-    items,
+    items: lines,
     maxInstallments: maxInstallmentsForBrands(args.brands),
   });
 }

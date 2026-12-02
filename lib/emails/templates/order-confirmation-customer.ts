@@ -6,6 +6,8 @@ export type CustomerEmailData = {
   totalCents: number;
   subtotalCents: number;
   shippingCents: number;
+  /** Descuento de cupón ya aplicado (0 o ausente = sin cupón). */
+  discountCents?: number;
   items: Array<{
     productName: string;
     brandName: string;
@@ -123,6 +125,10 @@ export function buildCustomerOrderEmail(data: CustomerEmailData): {
         <td style="padding:4px 0;color:#52525b;font-size:14px;">Subtotal</td>
         <td style="padding:4px 0;text-align:right;color:#18181b;">${fmtPrice(data.subtotalCents)}</td>
       </tr>
+      ${data.discountCents && data.discountCents > 0 ? `<tr>
+        <td style="padding:4px 0;color:#52525b;font-size:14px;">Descuento (cupón)</td>
+        <td style="padding:4px 0;text-align:right;color:#16a34a;">-${fmtPrice(data.discountCents)}</td>
+      </tr>` : ''}
       <tr>
         <td style="padding:4px 0;color:#52525b;font-size:14px;">Envío</td>
         <td style="padding:4px 0;text-align:right;color:#18181b;">${data.shippingCents === 0 ? '<span style="color:#16a34a;">Gratis</span>' : fmtPrice(data.shippingCents)}</td>
@@ -155,6 +161,9 @@ export function buildCustomerOrderEmail(data: CustomerEmailData): {
     ),
     '',
     `Subtotal: ${fmtPrice(data.subtotalCents)}`,
+    ...(data.discountCents && data.discountCents > 0
+      ? [`Descuento (cupón): -${fmtPrice(data.discountCents)}`]
+      : []),
     `Envío: ${data.shippingCents === 0 ? 'Gratis' : fmtPrice(data.shippingCents)}`,
     `Total: ${fmtPrice(data.totalCents)}`,
     '',

@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
   const { data: orderRow, error: orderErr } = await supabase
     .from('orders')
     .select(
-      'id, order_number, status, customer_name, customer_email, customer_phone, total_cents, subtotal_cents, shipping_cents, mp_payment_id, paid_at, shipping_recipient_name, shipping_street, shipping_number, shipping_apartment, shipping_city, shipping_province, shipping_postal_code, shipping_phone, shipping_method, shipping_delivery_type, shipping_agency_name',
+      'id, order_number, status, customer_name, customer_email, customer_phone, total_cents, subtotal_cents, shipping_cents, discount_cents, mp_payment_id, paid_at, shipping_recipient_name, shipping_street, shipping_number, shipping_apartment, shipping_city, shipping_province, shipping_postal_code, shipping_phone, shipping_method, shipping_delivery_type, shipping_agency_name',
     )
     .eq('order_number', orderNumber)
     .maybeSingle();
@@ -244,6 +244,7 @@ export async function POST(request: NextRequest) {
       totalCents: orderRow.total_cents,
       subtotalCents: orderRow.subtotal_cents,
       shippingCents: orderRow.shipping_cents,
+      discountCents: orderRow.discount_cents,
       items: itemsForEmail,
       shippingMethod: method,
       branchName: orderRow.shipping_agency_name,

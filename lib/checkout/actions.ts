@@ -12,11 +12,13 @@ import { resolveShippingQuotes } from '@/lib/shipping-server';
 import { isCheckoutEnabled } from '@/lib/features';
 import { getPrescriptionFromCookie } from '@/lib/prescription-cookie/actions';
 import { cartRequiresPrescription } from './prescription';
-import { createOrderFromCart, updateOrderMpPreference } from './orders';
 import {
-  createCheckoutPreference,
-  createCheckoutPreferenceFromOrder,
-} from '@/lib/mp/preferences';
+  createOrderFromCart,
+  fetchOrderForPayment,
+  orderExistsForKey,
+  updateOrderMpPreference,
+} from './orders';
+import { createCheckoutPreferenceFromOrder } from '@/lib/mp/preferences';
 import { isMpTestMode } from '@/lib/mp/client';
 import { fetchOrderById } from '@/lib/orders/queries';
 import { readAttributionCookie } from '@/lib/attribution';
@@ -135,7 +137,7 @@ export async function submitCheckout(
 
   // Cart — leer + resolver contra DB.
   const cart = await readCartCookie();
-  const resolved = await resolveCart(cart);
+  const resolved = await resolveCart(cart, { userId: user.id });
   if (resolved.items.length === 0) {
     return { ok: false, error: 'Tu carrito está vacío.' };
   }
@@ -143,6 +145,23 @@ export async function submitCheckout(
     return {
       ok: false,
       error: 'Hay items con problemas en el carrito.',
+    };
+  }
+
+  // Si el carrito trae un cupón que ya no vale (venció, se agotó, ya lo usó),
+  // se frena: nunca cobrar el precio completo en silencio. Excepción: un
+  // reintento del mismo envío (el pedido ya existe y ya canjeó el cupón); ahí
+  // el cobro sale de los importes guardados, no del carrito.
+  if (
+    cart.couponCode &&
+    !resolved.coupon &&
+    !(await orderExistsForKey(user.id, idempotencyKey))
+  ) {
+    return {
+      ok: false,
+      error:
+        (resolved.couponError ?? 'El cupón ya no está disponible.') +
+        ' Sacalo del carrito para continuar.',
     };
   }
 
@@ -201,6 +220,20 @@ export async function submitCheckout(
     }
   }
 
+  // Total que va a quedar en el pedido (misma cuenta que orders.ts). Un total
+  // de $0 no se puede cobrar en Mercado Pago: se frena ANTES de reservar stock
+  // y canjear el cupón.
+  const expectedTotalCents =
+    resolved.subtotalCents -
+    (resolved.coupon?.discountCents ?? 0) +
+    (resolved.coupon?.removeShipping ? 0 : shipping.cents);
+  if (expectedTotalCents <= 0) {
+    return {
+      ok: false,
+      error: 'El total del pedido no puede ser cero. Escribinos por WhatsApp y lo resolvemos.',
+    };
+  }
+
   const customerName =
     profile?.display_name?.trim() ||
     address?.recipient_name ||
@@ -230,12 +263,21 @@ export async function submitCheckout(
 
   // Crear preferencia MP. Si falla, la order queda en DB con estado
   // `pending` y el founder puede coordinarlo manual por WhatsApp.
-  const preferenceResult = await createCheckoutPreference({
-    orderNumber: result.orderNumber,
-    payerEmail: user.email,
-    cart: resolved,
-    shipping,
-  });
+  // El cobro se arma SIEMPRE desde lo guardado en el pedido (ver
+  // fetchOrderForPayment), no desde el carrito de esta petición.
+  const persisted = await fetchOrderForPayment(result.orderId);
+  const preferenceResult = persisted
+    ? await createCheckoutPreferenceFromOrder({
+        orderNumber: result.orderNumber,
+        payerEmail: user.email,
+        items: persisted.items,
+        shippingCents: persisted.shippingCents,
+        discountCents: persisted.discountCents,
+        totalCents: persisted.totalCents,
+        shippingLabel: shipping.zoneLabel,
+        brands: persisted.items.map((it) => it.brandName),
+      })
+    : ({ ok: false, error: 'No se pudo leer el pedido.' } as const);
 
   if (!preferenceResult.ok) {
     // Limpiar cart (la order ya está creada) y avisar al user.
@@ -301,6 +343,8 @@ export async function resumeOrderPaymentAction(
       unitPriceCents: it.unitPriceCents,
     })),
     shippingCents: order.shippingCents,
+    discountCents: order.discountCents,
+    totalCents: order.totalCents,
     brands: order.items.map((it) => it.brandName),
   });
 
