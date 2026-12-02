@@ -763,28 +763,70 @@ async function main() {
   );
 
   await caso(
-    'cerrado con error permanente: insiste 48 h y deja; con error de red, sigue',
+    'cerrado con una lectura caída: insiste 48 h y deja, también con 5xx',
     async () => {
-      for (const [error, sigue] of [
-        ['unknown', false],
-        ['network_error', true],
-      ] as const) {
+      // Un 5xx llega del cliente como 'network_error'.
+      for (const error of ['unknown', 'network_error'] as const) {
         const cerrado = reclamo(2, {
           status: 'closed',
           resolution: { date_created: '2026-11-25T09:00:00.000-04:00' },
         });
-        const rutas = rutasBase([], [cerrado]);
-        rutas['/post-purchase/v2/claims/2/returns'] = falla(error);
-        rutas['/post-purchase/v1/claims/2'] = cerrado;
-        const m = mundo(rutas, [
-          { external_id: '2000000000000002', pack_id: null, shipment_id: null },
-        ]);
-        await correr(m);
-        assert.equal(m.tabla.get('2')!.needs_refresh, true);
-        m.avanzar(49 * 3_600_000);
-        await correr(m);
-        assert.equal(m.tabla.get('2')!.needs_refresh, sigue);
+        for (const ruta of [
+          '/post-purchase/v1/claims/2/detail',
+          '/post-purchase/v2/claims/2/returns',
+        ]) {
+          const rutas = rutasBase([], [cerrado]);
+          rutas[ruta] = falla(error);
+          const m = mundo(rutas, [
+            {
+              external_id: '2000000000000002',
+              pack_id: null,
+              shipment_id: null,
+            },
+          ]);
+          await correr(m);
+          assert.equal(m.tabla.get('2')!.needs_refresh, true);
+          m.avanzar(47 * HORA);
+          await correr(m);
+          assert.equal(m.tabla.get('2')!.needs_refresh, true, 'a las 47 h');
+          m.avanzar(2 * HORA);
+          await correr(m);
+          assert.equal(m.tabla.get('2')!.needs_refresh, false, 'a las 49 h');
+          m.pedidos.length = 0;
+          await correr(m);
+          assert.equal(m.pedidos.length, 2, 'sólo las dos búsquedas');
+        }
       }
+    },
+  );
+
+  await caso(
+    'abierto o con devolución en curso: con 5xx sigue pasadas las 48 h',
+    async () => {
+      const abierta = mundoCompleto();
+      abierta.rutas['/post-purchase/v1/claims/1/detail'] =
+        falla('network_error');
+      await correr(abierta.m);
+      abierta.m.avanzar(49 * HORA);
+      await correr(abierta.m);
+      assert.equal(abierta.m.tabla.get('1')!.needs_refresh, true);
+
+      // Cerrado, con el paquete todavía volviendo.
+      const cerrado = abierto({
+        status: 'closed',
+        resolution: { date_created: '2026-11-25T09:00:00.000-04:00' },
+      });
+      const w = mundoCompleto(cerrado);
+      w.rutas['search:opened'] = { data: [], paging: { total: 0 } };
+      w.rutas['search:closed'] = { data: [cerrado], paging: { total: 1 } };
+      await correr(w.m);
+      w.rutas['/post-purchase/v1/claims/1/detail'] = falla('network_error');
+      w.rutas['/post-purchase/v2/claims/1/returns'] = falla('network_error');
+      w.m.avanzar(49 * HORA);
+      const r = await correr(w.m);
+      assert.equal(r.guardados, 1);
+      assert.equal(w.m.tabla.get('1')!.return_status, 'shipped');
+      assert.equal(w.m.tabla.get('1')!.needs_refresh, true);
     },
   );
 
