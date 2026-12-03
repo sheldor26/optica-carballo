@@ -172,6 +172,10 @@ async function main() {
     assert.match(motivoParaNoTocar(item({ currency_id: 'USD' }), 104885)!, /moneda/);
     assert.match(motivoParaNoTocar(item({ original_price: 130000 }), 104885)!, /tachado/);
     assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA9' }] }), 104885)!, /atada/);
+    assert.equal(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001' }] }), 104885), null);
+    assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001' }, { id: 'MLA2000000002' }] }), 104885)!, /más de una/);
+    assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001', variation_id: 5 }] }), 104885)!, /colores/);
+    assert.match(motivoParaNoTocar({ ...conColores(104885), item_relations: [{ id: 'MLA2000000001' }] }, 104885)!, /colores/);
     assert.match(motivoParaNoTocar(item({ price: null }), 104885)!, /no se pudo leer/);
     // Cambió desde que Juan lo miró.
     assert.match(motivoParaNoTocar(item({ price: 99000 }), 104885)!, /cambió desde que lo miraste/);
@@ -371,6 +375,162 @@ async function main() {
     const r = await cambiarPrecios(ml.deps, pedido('aplicar', ['MLA1000000009', 100, 110]));
     assert.equal(r[0]!.estado, 'fallo');
     assert.match(r[0]!.motivo!, /not_found/);
+  });
+
+  /* ------------------------------------------- la gemela de catálogo */
+
+  const T = 'MLA1000000001';
+  const G = 'MLA2000000001';
+  const par = (extraT: object = {}, extraG: object = {}) => [
+    item({ id: T, item_relations: [{ id: G, variation_id: null, stock_relation: 1 }], ...extraT }),
+    item({ id: G, catalog_listing: true, title: 'De catálogo', item_relations: [{ id: T, variation_id: null, stock_relation: 1 }], ...extraG }),
+  ];
+  const subir = pedido('aplicar', [T, 104885, 110000]);
+  const precios = (ml: ReturnType<typeof mercadoLibre>) => [ml.tienda.get(T)!.price, ml.tienda.get(G)!.price];
+
+  await caso('gemela: se cambian las dos, la tradicional primero, y deshacer las devuelve', async () => {
+    const ml = mercadoLibre(par());
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.deepEqual(precios(ml), [110000, 110000]);
+    assert.deepEqual(ml.cuentas.cuerpos.map((x) => [x.id, x.cuerpo]), [[T, { price: 110000 }], [G, { price: 110000 }]]);
+    assert.deepEqual([r[0]!.antes?.precio, r[0]!.despues?.precio, r[0]!.gemela?.antes?.precio, r[0]!.gemela?.despues?.precio], [104885, 110000, 104885, 110000]);
+    const vuelta = await cambiarPrecios(ml.deps, pedido('aplicar', [T, 110000, 104885]));
+    assert.equal(vuelta[0]!.estado, 'cambiado');
+    assert.deepEqual(precios(ml), [104885, 104885]);
+  });
+
+  await caso('gemela: si Mercado Libre ya la movió sola, no se le escribe', async () => {
+    const ml = mercadoLibre(par());
+    const original = ml.deps.escribir;
+    ml.deps.escribir = async (id, cuerpo) => {
+      const r = await original(id, cuerpo);
+      ml.tienda.get(G)!.price = cuerpo.price as number;
+      return r;
+    };
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado');
+    assert.equal(ml.cuentas.escrituras, 1);
+  });
+
+  await caso('gemela: si algo no cierra en la de catálogo, no se escribe ninguna', async () => {
+    for (const [extra, que] of [
+      [{ catalog_listing: false }, /no es una publicación de catálogo/],
+      [{ item_relations: [] }, /no está atada solamente/],
+      [{ item_relations: [{ id: 'MLA1000000009' }] }, /no está atada solamente/],
+      [{ item_relations: [{ id: T }, { id: 'MLA1000000009' }] }, /no está atada solamente/],
+      [{ price: 99000 }, /99000/],
+      [{ original_price: 150000 }, /tachado/],
+      [{ status: 'closed' }, /no está activa/],
+      [{ currency_id: 'USD' }, /moneda/],
+    ] as const) {
+      const ml = mercadoLibre(par({}, extra));
+      const r = await cambiarPrecios(ml.deps, subir);
+      assert.equal(r[0]!.estado, 'no_se_toca', JSON.stringify(extra));
+      assert.match(r[0]!.motivo!, que);
+      assert.equal(ml.cuentas.escrituras, 0, JSON.stringify(extra));
+    }
+  });
+
+  await caso('gemela: pedir el cambio sobre la de catálogo no se acepta', async () => {
+    const ml = mercadoLibre(par());
+    const r = await cambiarPrecios(ml.deps, pedido('aplicar', [G, 104885, 110000]));
+    assert.equal(r[0]!.estado, 'no_se_toca');
+    assert.match(r[0]!.motivo!, /catálogo/);
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('gemela: simulacro no escribe', async () => {
+    const ml = mercadoLibre(par(), {}, false);
+    const r = await cambiarPrecios(ml.deps, { ...subir, modo: 'simular' });
+    assert.equal(r[0]!.estado, 'simulado');
+    assert.equal(r[0]!.gemela?.id, G);
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('gemela: si la segunda escritura falla se avisa, y reintentar completa sólo esa', async () => {
+    for (const conducta of [{ rechaza: new Set([G]) }, { ignora: new Set([G]) }, { tocaOtraCosa: new Set([G]) }]) {
+      const ml = mercadoLibre(par(), conducta);
+      const r = await cambiarPrecios(ml.deps, subir);
+      assert.equal(r[0]!.estado, 'fallo');
+      assert.match(r[0]!.motivo!, /La publicación quedó en 110000.*MLA2000000001/);
+      assert.equal(ml.tienda.get(T)!.price, 110000);
+    }
+    const conducta: Conducta = { rechaza: new Set([G]) };
+    const ml = mercadoLibre(par(), conducta);
+    await cambiarPrecios(ml.deps, subir);
+    conducta.rechaza!.clear();
+    const antes = ml.cuentas.escrituras;
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.equal(ml.cuentas.escrituras - antes, 1);
+    assert.equal(ml.cuentas.cuerpos.at(-1)!.id, G);
+    assert.deepEqual(precios(ml), [110000, 110000]);
+    const tercera = await cambiarPrecios(ml.deps, subir);
+    assert.equal(tercera[0]!.estado, 'ya_aplicado');
+  });
+
+  await caso('gemela: con la tradicional ya cambiada y la otra en un precio ajeno, no se toca', async () => {
+    const ml = mercadoLibre(par({ price: 110000 }, { price: 99000 }));
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'no_se_toca');
+    assert.match(r[0]!.motivo!, /Ya tiene el precio nuevo/);
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('gemela: si no se deja leer, no se escribe nada', async () => {
+    const ml = mercadoLibre(par(), { noLee: new Set([G]) });
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('tiempo: pasado el margen no se empieza otra; queda para la próxima', async () => {
+    const ml = mercadoLibre([item({ id: 'MLA1000000001' }), item({ id: 'MLA1000000002' }), item({ id: 'MLA1000000003' })]);
+    let t = 0;
+    ml.deps.ahora = () => t;
+    ml.deps.esperar = async (ms) => void (t += ms === 4000 ? 12000 : ms);
+    const r = await cambiarPrecios(ml.deps, pedido('aplicar', ['MLA1000000001', 104885, 110000], ['MLA1000000002', 104885, 110000], ['MLA1000000003', 104885, 110000]));
+    assert.deepEqual(r.map((x) => x.estado), ['cambiado', 'cambiado', 'no_intentado']);
+    assert.match(r[2]!.motivo!, /próxima/);
+  });
+
+  await caso('catálogo pedido directo y ya en el precio nuevo: tampoco se da por hecho', async () => {
+    const ml = mercadoLibre(par({}, { price: 110000 }));
+    const r = await cambiarPrecios(ml.deps, pedido('aplicar', [G, 104885, 110000]));
+    assert.equal(r[0]!.estado, 'no_se_toca');
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('gemela: las dos en el precio nuevo pero mal atadas no se dan por hechas', async () => {
+    const ml = mercadoLibre(par({ price: 110000 }, { price: 110000, item_relations: [] }));
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'no_se_toca');
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('gemela: si se acaba el tiempo no se le escribe, y al reintentar se completa', async () => {
+    const ml = mercadoLibre(par());
+    let t = 0;
+    ml.deps.ahora = () => t;
+    ml.deps.esperar = async (ms) => void (t += ms === 4000 ? 31000 : ms);
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.match(r[0]!.motivo!, /no alcanzó el tiempo/);
+    assert.equal(ml.cuentas.escrituras, 1);
+    t = 0;
+    ml.deps.esperar = async () => {};
+    const otra = await cambiarPrecios(ml.deps, subir);
+    assert.equal(otra[0]!.estado, 'cambiado');
+    assert.deepEqual(precios(ml), [110000, 110000]);
+  });
+
+  await caso('gemela: una mitad también se puede deshacer', async () => {
+    const ml = mercadoLibre(par({ price: 110000 }));
+    const r = await cambiarPrecios(ml.deps, pedido('aplicar', [T, 110000, 104885]));
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.deepEqual(precios(ml), [104885, 104885]);
+    assert.equal(ml.cuentas.escrituras, 1);
   });
 
   /* ------------------------------------------------------------- la ruta */
