@@ -14,6 +14,7 @@
  * Sale con código 1 si algo falla.
  */
 import assert from 'node:assert/strict';
+import { fotosDeReclamos } from '@/lib/integrations/mercadolibre/claims-fotos';
 import {
   procesarAvisoDeReclamo,
   traerReclamos,
@@ -1712,6 +1713,39 @@ async function main() {
     );
     assert.ok(!c.html.includes('<b>'));
     assert.match(c.text, /sin fecha límite informada/);
+  });
+
+  await caso('foto: la de la variación; si falla, el correo sale sin foto', async () => {
+    const fila = {
+      claim_id: '7',
+      fetched_at: '',
+      notified: null,
+      status: 'opened',
+      pack_id: '2000001',
+      order_items: [
+        { order_id: '1', item_id: 'MLA123456789', variation_id: '22', seller_sku: null, title: 'Anteojo', color: null, quantity: 1 },
+      ],
+    };
+    const publicacion = {
+      id: 'MLA123456789',
+      title: 'Anteojo',
+      status: 'active',
+      pictures: [
+        { id: 'a', secure_url: 'https://http2.mlstatic.com/a.jpg' },
+        { id: 'b', secure_url: 'https://http2.mlstatic.com/b.jpg' },
+      ],
+      variations: [{ id: 22, picture_ids: ['b'] }],
+    };
+    const bien = await fotosDeReclamos([fila], (async () => ({ ok: true, data: publicacion })) as never);
+    assert.equal(bien['7'], 'https://http2.mlstatic.com/b.jpg');
+    const con = correoDeReclamo(fila, ['nuevo'], { fotos: bien });
+    assert.ok(con.html.includes('b.jpg'));
+    assert.match(con.html, /ventas\/2000001\/detalle[^>]*>Ver detalle de la venta/);
+    const roto = await fotosDeReclamos([fila], (async () => { throw new Error('x'); }) as never);
+    assert.deepEqual(roto, {});
+    const colgado = await fotosDeReclamos([fila], (() => new Promise(() => {})) as never, 20);
+    assert.deepEqual(colgado, {});
+    assert.match(correoDeReclamo(fila, ['nuevo']).html, /Sin foto/);
   });
 
   console.log('Webhook');

@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 
 /**
  * CRON: el resumen diario de reclamos y devoluciones, 8:30 de Argentina (11:30
- * UTC, ver vercel.json). Sólo lee la base y manda un correo a ML_AVISOS_EMAIL
+ * UTC, ver vercel.json). Lee la base (y las fotos en ML) y manda un correo a ML_AVISOS_EMAIL
  * si hay algo abierto o si la sincronización viene fallando. Sin esa variable no
  * manda nada.
  */

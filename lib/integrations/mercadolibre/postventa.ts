@@ -2,6 +2,7 @@ import 'server-only';
 import { traerReclamos, type Dependencias } from './claims';
 import { correoResumen, diaArgentino } from './claims-avisos';
 import { dependenciasReales } from './claims-deps';
+import { fotosDeReclamos } from './claims-fotos';
 import { actualizarReputacion } from './reputation';
 
 /**
@@ -116,7 +117,7 @@ export type ResultadoResumen = {
 
 /**
  * El resumen de la mañana: lo abierto, lo que viene en camino y si la
- * sincronización viene fallando. Sólo lee la base. La clave lleva el día de
+ * sincronización viene fallando. Lee la base y, para las fotos, ML (sólo GET). La clave lleva el día de
  * Argentina: si la tarea corre dos veces, sale un solo correo.
  */
 export async function enviarResumenDiario(
@@ -128,11 +129,18 @@ export async function enviarResumenDiario(
   const ahora = deps.ahora();
   let correo;
   try {
-    correo = correoResumen({
-      reclamos: await deps.repo.abiertosYEnCamino(),
-      estado: await deps.repo.leerEstado('claims'),
-      ahora,
-    });
+    const reclamos = await deps.repo.abiertosYEnCamino();
+    const estado = await deps.repo.leerEstado('claims');
+    // Primero sin fotos: si no hay nada que contar, no se llama a ML.
+    correo = correoResumen({ reclamos, estado, ahora });
+    if (correo && reclamos.length > 0) {
+      // Los abiertos primero, por si no entran todas las fotos.
+      const orden = [...reclamos].sort(
+        (a, b) => Number(b.status === 'opened') - Number(a.status === 'opened'),
+      );
+      const fotos = await fotosDeReclamos(orden, deps.pedir);
+      correo = correoResumen({ reclamos, estado, ahora, fotos });
+    }
   } catch (err) {
     console.error('[ml-resumen] no pude leer la base', err);
     // Que no se pueda leer también es una falla que hay que contar.

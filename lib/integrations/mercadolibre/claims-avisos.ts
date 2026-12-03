@@ -20,6 +20,14 @@ import {
   type Notificado,
   type ReclamoGuardado,
 } from '@/lib/integrations/mercadolibre/claims-mapping';
+import {
+  armarHtml,
+  type Banner,
+  type Contenido,
+  type Tarjeta,
+  type Tono,
+} from '@/lib/integrations/mercadolibre/claims-correo-html';
+import type { Fotos } from '@/lib/integrations/mercadolibre/claims-fotos';
 
 /** En la primera carga sólo se avisa de los abiertos más nuevos que esto. */
 export const HORAS_RECIENTE = 48;
@@ -223,29 +231,39 @@ const vencimiento = (f: ReclamoGuardado) =>
     : 'sin fecha límite informada';
 
 /** El primero que aparezca de esta lista da el asunto. */
-const AVISOS: Array<{ prefijo: string; asunto: string; frase: string }> = [
+const AVISOS: Array<{
+  prefijo: string;
+  asunto: string;
+  frase: string;
+  banner: Banner;
+}> = [
   {
     prefijo: 'reabierto:',
+    banner: 'reabierto',
     asunto: 'Se reabrió un reclamo',
     frase: 'Un reclamo que estaba cerrado se volvió a abrir.',
   },
   {
     prefijo: 'nuevo',
+    banner: 'nuevo',
     asunto: 'Reclamo nuevo',
     frase: 'Entró un reclamo nuevo.',
   },
   {
     prefijo: 'mediacion',
+    banner: 'mediacion',
     asunto: 'Un reclamo pasó a mediación',
     frase: 'El reclamo está en mediación: interviene Mercado Libre.',
   },
   {
     prefijo: 'devolucion:',
+    banner: 'devolucion',
     asunto: 'Llegó una devolución',
     frase: 'El paquete devuelto figura como entregado.',
   },
   {
     prefijo: 'turno:',
+    banner: 'contestar',
     asunto: 'Te toca contestar un reclamo',
     frase: 'Ahora te toca contestar a vos.',
   },
@@ -277,17 +295,10 @@ function queHacer(f: ReclamoGuardado, claves: string[]): string[] {
   return pasos;
 }
 
-export function escaparHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 type Bloque = { titulo?: string; lineas: string[]; enlace?: string | null };
 
-function armar(subject: string, bloques: Bloque[]): Correo {
+/** La versión en texto plano va por `bloques`; la diseñada, por `contenido`. */
+function armar(contenido: Contenido, bloques: Bloque[]): Correo {
   const text = bloques
     .map((b) =>
       [
@@ -299,32 +310,62 @@ function armar(subject: string, bloques: Bloque[]): Correo {
         .join('\n'),
     )
     .join('\n\n');
-  const cuerpo = bloques
-    .map(
-      (b) =>
-        (b.titulo
-          ? `<h2 style="margin:24px 0 8px;font-size:17px">${escaparHtml(b.titulo)}</h2>`
-          : '') +
-        b.lineas
-          .map(
-            (l) =>
-              `<p style="margin:0 0 8px;font-size:15px;line-height:1.5">${escaparHtml(l)}</p>`,
-          )
-          .join('') +
-        (b.enlace
-          ? `<p style="margin:0 0 16px"><a href="${escaparHtml(b.enlace)}" style="color:#0e1d33;font-weight:600">Abrir en Mercado Libre</a></p>`
-          : ''),
-    )
-    .join('');
-  const html = `<!doctype html>
-<html lang="es-AR"><body style="margin:0;padding:24px;background:#f4f0e9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0e1d33">
-<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:32px">${cuerpo}</div>
-</body></html>`;
-  return { subject, text, html };
+  return { subject: contenido.asunto, text, html: armarHtml(contenido) };
+}
+
+/** Un plazo que vence antes de esto (o ya venció) se destaca. */
+const HORAS_APURADO = 48;
+
+function estadoVisible(f: ReclamoGuardado): { tono: Tono; etiqueta: string } {
+  if (f.status !== 'opened') {
+    if (devolucionEntregada(f)) return { tono: 'atencion', etiqueta: 'Devolución entregada' };
+    if (devolucionEnCamino(f)) return { tono: 'camino', etiqueta: 'Devolución en camino' };
+    return { tono: 'cerrado', etiqueta: 'Cerrado' };
+  }
+  if (esTurnoDelVendedor(f)) return { tono: 'urgente', etiqueta: 'Te toca contestar' };
+  if (f.stage === 'dispute') return { tono: 'atencion', etiqueta: 'En mediación' };
+  return { tono: 'espera', etiqueta: 'Esperando a otros' };
+}
+
+function tarjetaDe(f: ReclamoGuardado, ahora: number, fotos: Fotos): Tarjeta {
+  const datos: Tarjeta['datos'] = [];
+  if (f.status === 'opened') {
+    const apurado =
+      !!f.due_date && Date.parse(f.due_date) - ahora < HORAS_APURADO * HORA;
+    datos.push({ texto: `Plazo: ${vencimiento(f)}`, destacado: apurado });
+  }
+  if (devolucionEntregada(f)) {
+    datos.push({ texto: 'Devolución: figura entregada' });
+  } else if (devolucionEnCamino(f)) {
+    datos.push({ texto: `Devolución: ${estadoDeVuelta(f)}` });
+  }
+  if (f.affects_reputation === 'affected') {
+    datos.push({ texto: 'Según Mercado Libre, afecta tu reputación.', destacado: true });
+  } else if (f.affects_reputation === 'not_affected') {
+    datos.push({ texto: 'Según Mercado Libre, no afecta tu reputación.' });
+  }
+  if (f.status === 'opened' && f.reputation_due_date) {
+    datos.push({
+      texto: `Plazo informado sobre la reputación: ${fechaArgentina(f.reputation_due_date)}`,
+    });
+  }
+  return {
+    ...estadoVisible(f),
+    producto: publicaciones(f),
+    apodo: apodo(f),
+    motivo: motivo(f),
+    datos,
+    foto: fotos[f.claim_id] ?? null,
+    enlace: enlaceDeVenta(f),
+  };
 }
 
 /** El aviso urgente de un reclamo: un solo correo con todo lo que pasó. */
-export function correoDeReclamo(f: ReclamoGuardado, claves: string[]): Correo {
+export function correoDeReclamo(
+  f: ReclamoGuardado,
+  claves: string[],
+  extras: { ahora?: number; fotos?: Fotos } = {},
+): Correo {
   const ocurrio = AVISOS.filter((a) =>
     claves.some((c) => c.startsWith(a.prefijo)),
   );
@@ -346,15 +387,27 @@ export function correoDeReclamo(f: ReclamoGuardado, claves: string[]): Correo {
     );
   }
 
-  return armar(`[Mercado Libre] ${asunto} (${apodo(f)})`, [
-    { titulo: asunto, lineas: ocurrio.map((a) => a.frase) },
-    { lineas },
+  const pasos = queHacer(f, claves);
+  return armar(
     {
-      titulo: 'Qué hacer',
-      lineas: queHacer(f, claves),
-      enlace: enlaceDeVenta(f),
+      asunto: `[Mercado Libre] ${asunto} (${apodo(f)})`,
+      banner: ocurrio[0]?.banner ?? 'novedad',
+      titulo: asunto,
+      bajada: ocurrio.map((a) => a.frase),
+      secciones: [
+        {
+          titulo: '',
+          tarjetas: [tarjetaDe(f, extras.ahora ?? Date.now(), extras.fotos ?? {})],
+        },
+      ],
+      pasos,
     },
-  ]);
+    [
+      { titulo: asunto, lineas: ocurrio.map((a) => a.frase) },
+      { lineas },
+      { titulo: 'Qué hacer', lineas: pasos, enlace: enlaceDeVenta(f) },
+    ],
+  );
 }
 
 export function sincronizacionFallando(
@@ -385,8 +438,9 @@ export function correoResumen(args: {
   reclamos: ReclamoGuardado[];
   estado: EstadoSync | null;
   ahora: number;
+  fotos?: Fotos;
 }): Correo | null {
-  const { reclamos, estado, ahora } = args;
+  const { reclamos, estado, ahora, fotos = {} } = args;
   const abiertos = reclamos
     .filter((f) => f.status === 'opened')
     .sort(
@@ -461,5 +515,42 @@ export function correoResumen(args: {
   const asunto = fallando
     ? `no se pudo actualizar${cuenta ? ` (${cuenta})` : ''}`
     : cuenta;
-  return armar(`[Mercado Libre] Resumen: ${asunto}`, bloques);
+  const secciones = (
+    [
+      ['Te toca a vos', teToca],
+      ['Abiertos, esperando a otros', resto],
+      ['Devoluciones en camino', vuelven],
+    ] as const
+  )
+    .filter(([, lista]) => lista.length > 0)
+    .map(([titulo, lista]) => ({
+      titulo: `${titulo} (${lista.length})`,
+      tarjetas: lista.slice(0, 20).map((f) => tarjetaDe(f, ahora, fotos)),
+      ...(lista.length > 20
+        ? { nota: `Y ${lista.length - 20} más: miralos en el sistema.` }
+        : {}),
+    }));
+
+  const alerta = bloques.find((b) => b.titulo?.startsWith('Atención'));
+  return armar(
+    {
+      asunto: `[Mercado Libre] Resumen: ${asunto}`,
+      banner: 'resumen',
+      titulo: 'Resumen de reclamos',
+      bajada: [cuenta ? `Hoy hay ${cuenta}.` : 'No se pudo actualizar.'],
+      cifras:
+        abiertos.length + vuelven.length > 0
+          ? [
+              { numero: teToca.length, rotulo: 'te toca a vos', tono: 'urgente' },
+              { numero: resto.length, rotulo: 'esperando', tono: 'espera' },
+              { numero: vuelven.length, rotulo: 'en camino', tono: 'camino' },
+            ]
+          : undefined,
+      alerta: alerta
+        ? { titulo: alerta.titulo!, lineas: alerta.lineas }
+        : undefined,
+      secciones,
+    },
+    bloques,
+  );
 }

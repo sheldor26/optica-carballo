@@ -49,6 +49,7 @@ import {
   type MLOrdenReclamo,
   type ReclamoGuardado,
 } from '@/lib/integrations/mercadolibre/claims-mapping';
+import { fotosDeReclamos } from '@/lib/integrations/mercadolibre/claims-fotos';
 import type { ResultadoDeEnvio } from '@/lib/emails/send-ml-claims-email';
 
 export type { ReclamoGuardado };
@@ -796,8 +797,9 @@ async function despachar(
   }
   if (vigentes.length === 0) return;
 
+  const fotos = await fotosDeReclamos([fila], ctx.deps.pedir);
   const resultado = await cartero.enviar(
-    correoDeReclamo(fila, vigentes),
+    correoDeReclamo(fila, vigentes, { ahora: ctx.deps.ahora(), fotos }),
     to,
     claveDeEnvio(fila.claim_id, vigentes),
   );
