@@ -1,5 +1,13 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-07 — Logo chico legible en un recolor: una sola pasada desde el original y la macro del logo como imagen aparte
+
+**Qué funcionó:** tras dos vueltas retocando sobre la salida anterior (la chapita terminó en "CUSTY"), se volvió a la foto original del marrón y se mandó todo junto en un chat nuevo: foto real (color), primer plano ampliado de la chapita (texto) y foto a editar, con el texto deletreado "R U S T Y" y el modelo "Análisis más profundo" de la app. Salió legible a la primera. No encadenar ediciones: corregir el pedido y volver a partir del original.
+
+## 2026-12-07 — Variante de color de un modelo sin fotos: recolorear las ya aprobadas del otro color
+
+**Qué funcionó:** para el Javo negro se partió del perfil y frente aprobados del marrón y se pidió sólo el cambio de color en la app de Gemini: forma, ángulo y encuadre quedaron iguales entre variantes. Un armazón macizo hay que pedirlo explícito ("sin ninguna pieza interna ni sombra de bisagra visible"), porque al recolorear uno traslúcido hereda la transparencia; ayudó volver a pegar el primer plano real de la unión. La letra chica se deforma: revisar con zoom. Para lentes de sol traslúcidas funcionó dar un color en hex, "no espejadas" y "se ve la patilla de atrás a través"; el primer intento se pasó de claro y salió bien en el segundo. El perfil logrado sirvió de muestra para el frente. Cada pasada degrada la chapita: conviene resolver el color antes que el logo.
+
 ## 2026-12-07 — Placas de clip-on: la ficha de Reef trae 3 fotos por color y las flechas hay que fijarlas a mano
 
 **Qué funcionó:** Reef numera las fotos de cada color seguidas (3/4 con clip, armazón de frente, frente con clip), así que no hace falta generar imágenes. En la foto con el clip levantado las posiciones por defecto de la placa 03 apuntan al vacío: pasar `--a1..--a4` (en el 5292: `0.10,0.50` · `0.52,0.20` · `0.30,0.50` · `0.80,0.65`) y mirar la placa. El frente con clip se genera como foto extra con `--solo 2` a una carpeta temporal.

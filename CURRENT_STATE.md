@@ -5,6 +5,15 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🕶️ Rusty The Javo negro brillo (SBLK/S10): publicado en ML y cargado en la web (2026-12-07)
+**Qué se hizo:** fotos recreadas (sin fotos del fabricante) y aprobadas por el founder ("ahora sí, salió perfecto"), kit ML en `marketing/placas-ml/SUBIR-rusty-the-javo-sblk/` y carga web con seed 226: SKU 10022, `MLA4288480824`, $95.377, stock 2, 2 fotos, copy y meta con los dos colores.
+**Decisiones:** el title sigue diciendo "Marrones" (el marrón es el color primario y la keyword es del Javo; seo-strategist). Las fotos negras no son primarias. Para el gris se reusó la redacción ya publicada en otras fichas.
+**Datos del founder:** negro brillo, lente gris oscuro, sin polarizar, antirreflex en la cara interna.
+**Verificado:** SELECT de las dos variantes, ficha local con `?v=10022` (muestra las fotos negras tras cargar) y grilla de Rusty (2 colores).
+**Problemas:** hicieron falta tres vueltas de fotos (en `MISTAKES.md` y `LEARNINGS.md`).
+**Pendiente del founder:** la ficha de ML del negro dice varilla 14,5 cm; él midió 140 mm.
+**Próximo paso exacto:** el founder corrige la varilla en `MLA4288480824`.
+
 ### 🧲 Reef 5292 clip-on (receta): publicado en ML y cargado en la web (2026-12-07)
 **Qué se hizo:** kit ML (`marketing/placas-ml/SUBIR-reef-5292-*/`), descripción única en las 5 publicaciones (por API, copia previa en `marketing/backup-ml/`), placa de medidas de C3/C4 corregida y carga web con seed 225: `reef-5292-receta`, 5 colores (C01 `MLA2360704711`, C02 `MLA4288377712`, C03 `MLA1750723821`, C04 `MLA3196726320`, C05 `MLA4288369082`), $243.990, 16 fotos, labels de color nuevos, frentes a 0.93, frase de vuelta en el Hover.
 **Datos del founder:** hombre, media montura ranurada, metal, terminales de acetato, plaquetas, bisagras sin flex, clip polarizado cat 3 UV400 con imanes laterales y traba en el puente, 59-15-140, alto 40, ancho 141. Todo tipo de lentes salvo positivas altas, por el clip. Sin comentario sobre manejo.

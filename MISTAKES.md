@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-07 — Oscurecí las lentes cuando pidieron más oscuro el negro
+**Qué pasó:** en el Javo negro el founder pidió el negro más oscuro y pedí además lentes "casi negras". Quedaron opacas; las reales son traslúcidas, y entregué así las fotos y las placas.
+**Causa raíz:** extendí un pedido de una parte a otra, y revisé el resultado sin ponerlo al lado de la foto real.
+**Regla:** cambiar sólo la parte que se pidió, y antes de entregar una foto recreada compararla lado a lado con la real (lentes: color y si se ve a través).
+
 ## 2026-12-07 — Afirmé cómo se ve un color sin label sin leer el fallback
 **Qué pasó:** dije que sin los labels nuevos la ficha mostraría "Variante" en los cinco colores. En producción muestra el slug en formato título ("Negro Mate Terminales Negro Blanco").
 **Causa raíz:** leí `describeVariant` y supuse qué devuelve `lookup` para un slug desconocido.
