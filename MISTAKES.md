@@ -1,5 +1,15 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-07 — Placas del Reef 269 con medidas de ejemplo (140/50/20/45/145) porque zsh no parte las variables
+
+**Estado:** ✅ Cerrado (detectado al mirar las placas, antes de entregarlas; regeneradas y verificadas).
+
+**Qué pasó:** junté las medidas en `M="--calibre 61 --puente 17 …"` y llamé `pnpm placas … $M`. zsh pasa eso como UN solo argumento, el generador no lo reconoció y dibujó sus valores de ejemplo sin avisar.
+
+**Causa raíz:** asumí el comportamiento de bash en un shell zsh, y el generador no falla cuando le faltan medidas.
+
+**Regla preventiva:** para agrupar flags usar un arreglo (`M=(--calibre 61 …)` y `"${M[@]}"`) o escribirlos en línea, y mirar SIEMPRE la placa de medidas contra lo que dictó el founder antes de entregar.
+
 ## 2026-12-02 — Corrí la migración en la nube con la ruta del archivo en la carpeta equivocada
 
 **Estado:** ✅ Cerrado, sin daño: no cambió ningún dato.

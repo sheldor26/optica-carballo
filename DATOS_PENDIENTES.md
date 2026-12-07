@@ -20,6 +20,7 @@ stock sí se pueden tomar de esas fuentes.
 
 ## 🔴 Bloqueando ahora
 
+- [ ] **Reef 269 Drift** (2026-12-07, ya publicado y cargado): peso, y antirreflex interno del C08 (sin unidades para mirar; revisar al reponer). No bloquea. En ML, corregir la ficha del C02 (lente 6.1, puente 1.7, varilla 12.5, Sin género) y la altura del C08 (4.4).
 - [ ] **Razón social y domicilio fiscal.** El **CUIT ya lo pasaste** el 2026-08-26
   (20-16852182-1, cargado y validado por dígito verificador), pero los términos y condiciones
   siguen con `[A CONFIRMAR]` en estos dos.

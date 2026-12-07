@@ -896,6 +896,9 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'reef-188-octopus/perfil-c14.jpg': 0.93,
   'reef-188-octopus/perfil-c08.jpg': 0.93,
   'reef-188-octopus/perfil-c09.jpg': 0.93,
+  // Reef 269 Drift (seed 224): valor inicial 0.93 como los otros Reef envolventes.
+  'reef-269-drift/perfil-c02.jpg': 0.93,
+  'reef-269-drift/perfil-c08.jpg': 0.93,
   // Reef 177 Aerial (seed 158): valor inicial 0.93, a verificar con `pnpm auditar:encuadre` (objetivo 86% ±7).
   'reef-177-aerial/perfil-c07.jpg': 0.93,
   'reef-177-aerial/perfil-c11.jpg': 0.93,

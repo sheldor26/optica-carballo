@@ -5,6 +5,27 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🕶️ Reef 269 Drift (sol): publicado en ML y cargado en la web (2026-12-07)
+**Qué se hizo:** kit ML (`marketing/placas-ml/SUBIR-reef-269-c02/` y `-c08/`) y descripciones (`PUBLICACION-reef-269.md`). El founder publicó el C02 (`MLA2360611315`). Carga web con seed 224: producto `reef-269-drift`, `REEF269-C02` (stock 2, $152.961) y `REEF269-C08` (`MLA2245667928`, stock 0), 5 fotos, scale 0.93, frase de vuelta en el 188.
+**Decisiones:** AR interno sólo en el C02 (el del C08 no se pudo verificar); sin graduación (envolvente, el founder no la afirmó), por eso `hide_prescription_faq`; sin "pantallas", "flexible" ni "liviano". Se commitea sólo lo propio sobre `origin/main`, porque hay cambios sin commitear de otro trabajo.
+**Verificado:** SELECT, ficha local (las dos variantes), grilla de deportivos, `pnpm auditar:encuadre` 86%.
+**Problemas:** (1) primer kit con medidas de ejemplo por zsh (en `MISTAKES.md`). (2) La ficha de ML del C02 quedó con lente 5.9, puente 1.6, varilla 14 cm y género Hombre; la del C08 con altura 3.8 y la descripción vieja.
+**Próximo paso exacto:** el founder corrige esas dos fichas en ML.
+
+### 🖼️ Mormaii Swap NG2 MAG: portadas ML con el armazón y los 2 clips (2026-12-03)
+**Qué se hizo:** 3 portadas 1200×1200 (col. 01, 02 y 04), fondo blanco, armazón en 3/4 adelante y los dos clips atrás, con la composición de la publicación del Swap 4 que pasó el founder. Generadas con AGY (`gemini-4-neon-high`) a partir de las fotos oficiales del Dropbox. Kit en `marketing/placas-ml/SUBIR-mormaii-swap-ng2-portadas/`, fotos fuente en `marketing/fotos/mormaii-swap-ng2/`.
+**Decisión:** la 01 es la base aprobada por mí y la 02 y 04 se derivaron de ella, para que las tres publicaciones se vean iguales.
+**Verificado:** comparación lado a lado con la foto oficial (forma, color, emblema, calcomanía y texto de patilla) y `pnpm ml:diag` como PORTADA: 3/3 sin observaciones.
+**Problemas:** (1) la 04 tiene una marca tenue tipo ":" en "Col. 04" de la patilla interna; el cupo de imágenes de AGY se agotó (429, vuelve en ~4 h 39 m) al intentar corregirla y los reintentos salieron a 1024 px y peor, se descartaron. (2) Los clips son una recreación en perspectiva (la foto oficial es desde arriba) y la marca "mormaii" chica del lente amarillo no se distingue. NO se subió nada a ML ni a la web.
+**Próximo paso exacto:** el founder revisa las tres contra el producto físico y las sube como foto principal; decide si la marca de la 04 se borra por código (unos pocos píxeles) o se rehace con AGY / app de Gemini.
+
+### 🔷 Reef 5280: forma pasada de rectangular a cuadrado (2026-12-02)
+**Qué se hizo:** `frame_shape` de `reef-5280-receta` pasó de `rectangular` a `cuadrado` y la frase de la descripción quedó "De forma cuadrada y con doble puente" (UPDATE puntual vía MCP, verificado por SELECT). Seed 221 y `CLOUD_APPLIED.md` al día.
+**Por qué:** el founder dijo "hombre cuadrado está ok" y confirmó el cambio; el 5273 y el 5296 ya estaban como cuadrado, así que los tres Reef de doble puente quedan con la misma forma.
+**Verificado:** la ficha en producción ya muestra la frase nueva (ISR de 300 s). La grilla `/rectangular` todavía listaba el 5280 y `/cuadrado` no al momento de mirar; se acomodan solas con la revalidación.
+**Pendiente del founder:** en ML, el 5273 sigue "Sin género"/"Rectangular" (corregir a Hombre/Cuadrada) y el C3 del 5280 tiene "y los vidrios" en la descripción. Cambios sin commitear hasta que diga "subí".
+**Próximo paso exacto:** que el founder corrija esas dos cosas en ML; después, cargar Vulk Cratur a la web (seed 224) cuando tenga ML actualizado.
+
 ### 💲 Optis: listas de precios sugeridos de CACIC, etapas, alertas y Mercado Libre — Etapas 1 y 2 HECHAS, SIN commitear ni publicar, nada encendido (2026-12-02)
 **Aprobado por el founder el 02/12 ("Dale"), con la aclaración de que por ahora NO se cambia ningún precio ni producto: sólo se arma el sistema. Pidió además que, en el chequeo manual antes de aprobar un cambio de precio, figure al lado el porcentaje en verde si sube y en rojo si baja, con "de tal precio a tal precio".**
 **Qué se construyó (repo `~/Nuevo Optisys`, rama `precios-etapas`, worktree `.claude/worktrees/precios-etapas`):** chip de cambio de precio compartido (`web/app/cambio-de-precio.tsx` + estilos `.cambio-*`; cuenta en `web/lib/stock/cambio-de-precio.ts`) usado en la lista de precios y en "Qué cambiaría en Mercado Libre"; alertas (baja de más de 10 %, suba de más de 25 % que ya no viene tildada, posible error de carga de ×5 o más que no se ofrece); diferencias de menos de 0,5 % cuentan como igual; selector de etapa Sol/Receta; tablero con las 4 listas de CACIC sacado del historial (sin tablas nuevas); lectura de CSV; mensajes claros para `.xls` y PDF. No se agregaron migraciones.

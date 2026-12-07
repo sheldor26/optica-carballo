@@ -1,5 +1,15 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-07 — Fotos de frente de Reef: están en el visor 360 de la ficha; y cómo rescatar una imagen de la app de Gemini
+
+**Qué funcionó:** (1) la ficha de reefeyewear.com trae en el atributo `data-threesixty` del HTML la lista de 36 cuadros 1920×1080; el cuadro 00 es el frente real (sólo para el color del visor, en el 269 el C08). (2) Para el color sin frente, app de Gemini con la foto de frente de otro color más un recorte del logo de la patilla y "VISTA DE FRENTE" explícito. (3) Al hacer clic en la imagen generada, la app abre una vista previa de un `<UUID>.jpeg` en `$TMPDIR`: se copia de ahí sin diálogo de guardado.
+
+## 2026-12-03 — Portada "armazón + clips" con AGY: pedir el texto de patilla con un primer plano y derivar los demás colores de la primera aprobada
+
+**Qué funcionó:** para el Swap NG2 MAG se pasó a AGY la foto 3/4 oficial, la de los clips desde arriba y la publicación de referencia como "sólo disposición". La primera salida respetó el armazón pero inventó el texto ("Swep NG2 MAQ") y puso una bandera en vez de la calcomanía; una segunda pasada con un recorte ampliado de la patilla y el texto escrito literal las dejó bien. Los otros colores salieron derivando de esa base ("misma composición, cambiar sólo colores"), con composición idéntica.
+
+**Ojo:** (1) con `--print-timeout 8m` en paralelo las dos corridas dieron DEADLINE_EXCEEDED pero el archivo ya estaba guardado: mirar la carpeta antes de reintentar. (2) Una edición chica sobre una imagen de 2048 puede volver en 1024 con el texto vecino peor: comparar tamaño y texto, y quedarse con la anterior. (3) `pnpm ml:diag` sólo marca una imagen como PORTADA si `--dir` y `--principal` van con ruta ABSOLUTA; con relativas diagnostica todo como secundaria sin avisar.
+
 ## 2026-12-02 — Escribir en Mercado Libre sin escribir: candado doble, cola que se retoma y un simulador que se porta mal
 
 **Qué funcionó:** para el cambio de precios en Mercado Libre se construyó TODO (ruta de la tienda, cola, pantalla) sin hacer ni una escritura real:
