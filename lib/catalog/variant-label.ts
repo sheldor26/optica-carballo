@@ -146,6 +146,12 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
   'azul-oscuro': 'Azul oscuro',
   'azul-mate-translucido': 'Azul mate translúcido',
   'negro-mate-gris': 'Negro mate con gris',
+  // Reef 5292 receta clip-on (seed 225).
+  'negro-mate-terminales-negro-blanco': 'Negro mate con terminales negras y blancas',
+  'negro-mate-terminales-rojas': 'Negro mate con terminales rojas',
+  'azul-metalico-mate-terminales-azul-claro': 'Azul metálico mate con terminales azul claro',
+  'gris-metalico-brillo-terminales-verde-fluor': 'Gris metálico brillo con terminales verde flúor',
+  'gris-metalico-brillo-terminales-negro-marron': 'Gris metálico brillo con terminales negras y marrón',
   // Reef 5280 receta clip-on (seed 221).
   'plateado-mate-patillas-negro-mate-detalles-rojos': 'Plateado mate con patillas negro mate y detalles rojos',
   'azul-oscuro-detalles-turquesa': 'Azul oscuro con detalles turquesa',

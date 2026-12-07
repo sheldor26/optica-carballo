@@ -5,6 +5,14 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🧲 Reef 5292 clip-on (receta): publicado en ML y cargado en la web (2026-12-07)
+**Qué se hizo:** kit ML (`marketing/placas-ml/SUBIR-reef-5292-*/`), descripción única en las 5 publicaciones (por API, copia previa en `marketing/backup-ml/`), placa de medidas de C3/C4 corregida y carga web con seed 225: `reef-5292-receta`, 5 colores (C01 `MLA2360704711`, C02 `MLA4288377712`, C03 `MLA1750723821`, C04 `MLA3196726320`, C05 `MLA4288369082`), $243.990, 16 fotos, labels de color nuevos, frentes a 0.93, frase de vuelta en el Hover.
+**Datos del founder:** hombre, media montura ranurada, metal, terminales de acetato, plaquetas, bisagras sin flex, clip polarizado cat 3 UV400 con imanes laterales y traba en el puente, 59-15-140, alto 40, ancho 141. Todo tipo de lentes salvo positivas altas, por el clip. Sin comentario sobre manejo.
+**Verificado:** SELECT, ficha local, grilla de receta Reef, `pnpm auditar:encuadre` 92%.
+**Pendiente del founder:** la placa "LIVIANOS" de C3/C4; la placa de lentes del C1 en ML es la vieja, sin la salvedad de positivas altas; peso.
+**Subido:** el founder pidió "subí todo" (2026-12-07).
+**Próximo paso exacto:** el founder decide las dos placas de ML.
+
 ### 🕶️ Reef 269 Drift (sol): publicado en ML y cargado en la web (2026-12-07)
 **Qué se hizo:** kit ML (`marketing/placas-ml/SUBIR-reef-269-c02/` y `-c08/`) y descripciones (`PUBLICACION-reef-269.md`). El founder publicó el C02 (`MLA2360611315`). Carga web con seed 224: producto `reef-269-drift`, `REEF269-C02` (stock 2, $152.961) y `REEF269-C08` (`MLA2245667928`, stock 0), 5 fotos, scale 0.93, frase de vuelta en el 188.
 **Decisiones:** AR interno sólo en el C02 (el del C08 no se pudo verificar); sin graduación (envolvente, el founder no la afirmó), por eso `hide_prescription_faq`; sin "pantallas", "flexible" ni "liviano". Se commitea sólo lo propio sobre `origin/main`, porque hay cambios sin commitear de otro trabajo.

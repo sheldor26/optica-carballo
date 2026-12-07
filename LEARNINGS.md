@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-07 — Placas de clip-on: la ficha de Reef trae 3 fotos por color y las flechas hay que fijarlas a mano
+
+**Qué funcionó:** Reef numera las fotos de cada color seguidas (3/4 con clip, armazón de frente, frente con clip), así que no hace falta generar imágenes. En la foto con el clip levantado las posiciones por defecto de la placa 03 apuntan al vacío: pasar `--a1..--a4` (en el 5292: `0.10,0.50` · `0.52,0.20` · `0.30,0.50` · `0.80,0.65`) y mirar la placa. El frente con clip se genera como foto extra con `--solo 2` a una carpeta temporal.
+
 ## 2026-12-07 — Fotos de frente de Reef: están en el visor 360 de la ficha; y cómo rescatar una imagen de la app de Gemini
 
 **Qué funcionó:** (1) la ficha de reefeyewear.com trae en el atributo `data-threesixty` del HTML la lista de 36 cuadros 1920×1080; el cuadro 00 es el frente real (sólo para el color del visor, en el 269 el C08). (2) Para el color sin frente, app de Gemini con la foto de frente de otro color más un recorte del logo de la patilla y "VISTA DE FRENTE" explícito. (3) Al hacer clic en la imagen generada, la app abre una vista previa de un `<UUID>.jpeg` en `$TMPDIR`: se copia de ahí sin diálogo de guardado.

@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-07 — Afirmé cómo se ve un color sin label sin leer el fallback
+**Qué pasó:** dije que sin los labels nuevos la ficha mostraría "Variante" en los cinco colores. En producción muestra el slug en formato título ("Negro Mate Terminales Negro Blanco").
+**Causa raíz:** leí `describeVariant` y supuse qué devuelve `lookup` para un slug desconocido.
+**Regla:** antes de afirmar el efecto de un dato que falta, leer la función completa o mirar la página.
+
 ## 2026-12-07 — Placas del Reef 269 con medidas de ejemplo (140/50/20/45/145) porque zsh no parte las variables
 
 **Estado:** ✅ Cerrado (detectado al mirar las placas, antes de entregarlas; regeneradas y verificadas).
