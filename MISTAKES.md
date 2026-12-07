@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-07 — Corrí el diagnóstico de ML con un ID de categoría que puse de memoria
+**Qué pasó:** pasé `--categoria MLA417129` a `pnpm ml:diag` sin haberlo leído de ningún lado. Repetido enseguida con la categoría real del item (MLA417127); sin efecto.
+**Causa raíz:** completé un parámetro "de receta" por parecido con el de sol que trae el script.
+**Regla:** los IDs de ML se leen de la API (`category_id` del item hermano), nunca se escriben de memoria, tampoco en un chequeo.
+
 ## 2026-12-07 — Entregué una placa de garantía sin mirarla y quedó publicada con textos por defecto
 **Qué pasó:** en el kit del Javo negro la placa 06 salió con los defaults del generador ("Apto para adaptar lentes graduadas", contra el pedido de no mencionar graduación, y "Armazón liviano y cómodo"). Se publicó en `MLA4288480824`.
 **Causa raíz:** revisé las fotos del producto en cada vuelta y di por buena la 06 sin abrirla; además los defaults afirmaban cosas del modelo y no distinguían sol de receta.
