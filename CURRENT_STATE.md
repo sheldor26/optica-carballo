@@ -5,6 +5,13 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🧾 Placas de ML: fuera "liviano" por defecto (y la graduación en sol) (2026-12-07)
+
+- `scripts/ml-placas.ts`: los textos por defecto ya no afirman nada del modelo. Callout `c2` "Armazón liviano" → "Patillas"; en la garantía, "Armazón liviano y cómodo" → "Óptica con más de 30 años de historia"; en sol, "Apto para adaptar lentes graduadas" → "Hacemos factura A o B". `--c2` e `--item` siguen mandando. Probado con placas 3 y 6 (receta y sol).
+- **⚠️ Publicado con error:** la 5ª foto de `MLA4288480824` (Javo negro) es la garantía vieja, que habla de graduación y de "liviano". Placa corregida en `marketing/placas-ml/SUBIR-rusty-the-javo-sblk/ml/06-garantia.jpg`; falta que Juan la reemplace en ML (la publicación no se tocó). El marrón y la web están bien. De las 24 placas de garantía más recientes, sólo ésa salió con los textos por defecto.
+- Cambio del generador commiteado y subido. El `main` local sigue atrás de `origin/main`.
+- Quedó igual el default `c4` de receta ("Cómodos"): no estaba en el pedido.
+
 ### 🕶️ Rusty The Javo negro brillo (SBLK/S10): publicado en ML y cargado en la web (2026-12-07)
 **Qué se hizo:** fotos recreadas (sin fotos del fabricante) y aprobadas por el founder ("ahora sí, salió perfecto"), kit ML en `marketing/placas-ml/SUBIR-rusty-the-javo-sblk/` y carga web con seed 226: SKU 10022, `MLA4288480824`, $95.377, stock 2, 2 fotos, copy y meta con los dos colores.
 **Decisiones:** el title sigue diciendo "Marrones" (el marrón es el color primario y la keyword es del Javo; seo-strategist). Las fotos negras no son primarias. Para el gris se reusó la redacción ya publicada en otras fichas.

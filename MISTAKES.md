@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-07 — Entregué una placa de garantía sin mirarla y quedó publicada con textos por defecto
+**Qué pasó:** en el kit del Javo negro la placa 06 salió con los defaults del generador ("Apto para adaptar lentes graduadas", contra el pedido de no mencionar graduación, y "Armazón liviano y cómodo"). Se publicó en `MLA4288480824`.
+**Causa raíz:** revisé las fotos del producto en cada vuelta y di por buena la 06 sin abrirla; además los defaults afirmaban cosas del modelo y no distinguían sol de receta.
+**Regla:** antes de entregar un kit, mirar TODAS las placas en una hoja. Un default del generador sólo puede decir lo que vale para cualquier modelo.
+
 ## 2026-12-07 — Oscurecí las lentes cuando pidieron más oscuro el negro
 **Qué pasó:** en el Javo negro el founder pidió el negro más oscuro y pedí además lentes "casi negras". Quedaron opacas; las reales son traslúcidas, y entregué así las fotos y las placas.
 **Causa raíz:** extendí un pedido de una parte a otra, y revisé el resultado sin ponerlo al lado de la foto real.

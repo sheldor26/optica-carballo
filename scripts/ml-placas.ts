@@ -906,7 +906,8 @@ async function main(): Promise<void> {
     // Sin subtítulo por defecto: el tipo de bisagra cambia por modelo y una
     // afirmación equivocada acá termina impresa en la publicación.
     parsearCallout(flag('c1'), { titulo: 'Bisagras' }),
-    parsearCallout(flag('c2'), { titulo: 'Armazón liviano' }),
+    // Ningún default afirma algo que dependa del modelo (peso, comodidad, etc.).
+    parsearCallout(flag('c2'), { titulo: 'Patillas' }),
     parsearCallout(flag('c3'), { titulo: 'Frente', subtitulo: 'color a definir' }),
     parsearCallout(
       flag('c4'),
@@ -1038,6 +1039,8 @@ async function main(): Promise<void> {
     console.log('  ✓ 05 lentes');
   }
   if (hacer('6')) {
+    // Por defecto sólo entra lo que vale para cualquier modelo. La graduación va
+    // únicamente en receta: en un envolvente de sol puede no ser posible.
     // Los cortes de línea van con "|". El plazo de garantía se puede pisar por
     // modelo: la política universal es 1 año, pero no todas las marcas igualan.
     const garantia = flag('garantia') || 'por 1 año';
@@ -1050,8 +1053,8 @@ async function main(): Promise<void> {
         : [
             'Producto 100% original',
             'Incluye estuche y franela',
-            'Apto para adaptar|lentes graduadas',
-            'Armazón liviano y cómodo',
+            esSol ? 'Hacemos factura|A o B' : 'Apto para adaptar|lentes graduadas',
+            'Óptica con más de|30 años de historia',
             `Garantía del fabricante|${garantia}`,
           ];
     await placaGarantia(
