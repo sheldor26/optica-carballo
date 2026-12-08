@@ -12,7 +12,7 @@ import { listBranches } from '@/lib/correo/agencies';
 import { isCheckoutEnabled } from '@/lib/features';
 import { getBusinessInfo } from '@/lib/site/business';
 import { getPrescriptionFromCookie } from '@/lib/prescription-cookie/actions';
-import { cartRequiresPrescription } from '@/lib/checkout/prescription';
+import { cartHasRxFrames } from '@/lib/checkout/prescription';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +40,7 @@ export default async function Page() {
   // dura del negocio — hallazgo #6, audit 2026-08-01). La cookie es la
   // misma que llena el lector IA / form manual (`/cargar-receta`,
   // `/lector-de-receta`) antes de llegar acá.
-  const prescription = cartRequiresPrescription(resolved)
+  const prescription = cartHasRxFrames(resolved)
     ? await getPrescriptionFromCookie()
     : null;
 

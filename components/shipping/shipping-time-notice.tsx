@@ -18,7 +18,7 @@ export function ShippingTimeNotice({
   className,
 }: {
   variant?: 'full' | 'compact';
-  /** true si el carrito incluye anteojos con receta (el plazo corre desde el armado). */
+  /** true si el carrito incluye armazones de receta (avisa el plazo de armado si suma cristales). */
   prescription?: boolean;
   className?: string;
 }) {
@@ -61,7 +61,7 @@ export function ShippingTimeNotice({
         </p>
         {prescription && (
           <p className="text-xs leading-snug">
-            En anteojos con receta, a ese plazo se suma el armado de los lentes
+            Si le sumás cristales graduados, a ese plazo se suma el armado
             (5 a 15 días hábiles según el cristal; lo confirmamos por WhatsApp
             antes de empezar). El plazo de envío corre desde que los
             despachamos. Te avisamos cuando salen.

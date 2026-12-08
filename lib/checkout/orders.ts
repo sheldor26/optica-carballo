@@ -7,7 +7,6 @@ import type { Address } from '@/lib/addresses/types';
 import type { ShippingMethod, ShippingQuote } from '@/lib/shipping';
 import type { PrescriptionCookie } from '@/lib/prescription-cookie/types';
 import {
-  cartRequiresPrescription,
   prescriptionInsertFromCookie,
 } from './prescription';
 
@@ -29,8 +28,7 @@ import {
  *   1. `cart` ya fue resuelto contra DB y `hasIssues === false`.
  *   2. `address` pertenece al `userId` (validado por RLS al fetcharla).
  *   3. `shipping` fue calculado con `lib/shipping.ts`.
- *   4. Si `cartRequiresPrescription(cart)` es `true`, el caller YA validó
- *      que `prescription` no es null (hallazgo #6, audit 2026-08-01).
+ *   4. `prescription` es opcional (ADR-030): null = compra solo el armazón.
  *   5. `idempotencyKey` es estable entre reintentos del MISMO submit
  *      (generado una vez al montar `/checkout`, no en cada request).
  *
@@ -67,8 +65,7 @@ export async function createOrderFromCart(args: {
   agencyCode?: string | null;
   /** Snapshot del nombre de la sucursal (ADR-007). */
   agencyName?: string | null;
-  /** Receta de la cookie firmada. Requerida (no-null) si
-   * `cartRequiresPrescription(cart)` — el caller valida eso antes de llamar. */
+  /** Receta de la cookie firmada, opcional (ADR-030). */
   prescription?: PrescriptionCookie | null;
   /** UUID estable por intento de checkout — ver doc de la función. */
   idempotencyKey: string;
@@ -105,13 +102,6 @@ export async function createOrderFromCart(args: {
       error: 'Hay items con problemas. Resolvélos antes de continuar.',
     };
   }
-  if (cartRequiresPrescription(cart) && !prescription) {
-    return {
-      ok: false,
-      error: 'Necesitás cargar tu receta antes de confirmar el pedido.',
-    };
-  }
-
   const supabase = createAdminClient();
 
   const reserveItems = cart.items.map((it) => ({

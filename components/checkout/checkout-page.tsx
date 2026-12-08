@@ -10,7 +10,7 @@ import { CheckoutSummary } from '@/components/checkout/checkout-summary';
 import { ShippingMethodSelector } from '@/components/checkout/shipping-method-selector';
 import { ShippingTimeNotice } from '@/components/shipping/shipping-time-notice';
 import { submitCheckout, type CheckoutFormState } from '@/lib/checkout/actions';
-import { cartRequiresPrescription } from '@/lib/checkout/prescription';
+import { cartHasRxFrames } from '@/lib/checkout/prescription';
 import {
   pickupQuote,
   type ShippingMethod,
@@ -77,8 +77,6 @@ export function CheckoutPage({
   // `create_order_from_cart` no duplica la orden (hallazgo #8, audit
   // 2026-08-01). Se re-genera solo si el usuario recarga la página.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-
-  const needsPrescription = cartRequiresPrescription(cart) && !prescription;
 
   // Opciones de envío de la dirección elegida (pre-cotizadas en el server).
   const options = shippingByAddress[selectedAddressId] ?? null;
@@ -202,10 +200,10 @@ export function CheckoutPage({
             </div>
           )}
 
-          {cartRequiresPrescription(cart) && (
+          {cartHasRxFrames(cart) && (
             <div>
               <h2 className="text-foreground font-serif text-xl font-medium tracking-tight">
-                Receta
+                Receta <span className="text-muted-foreground text-sm font-normal">(opcional)</span>
               </h2>
               {prescription ? (
                 <div className="border-border/60 bg-muted/30 mt-4 rounded-xl border p-4 text-sm">
@@ -223,6 +221,10 @@ export function CheckoutPage({
                       DNP: {prescription.dnp}mm
                     </p>
                   )}
+                  <p className="text-foreground mt-2">
+                    Este total no incluye los cristales graduados. Te los cotizamos
+                    por WhatsApp y no los armamos sin tu OK.
+                  </p>
                   <Link
                     href="/cargar-receta"
                     className="text-muted-foreground mt-2 inline-block text-xs underline-offset-2 hover:underline"
@@ -233,15 +235,16 @@ export function CheckoutPage({
               ) : (
                 <div className="border-border mt-4 rounded-xl border border-dashed p-6 text-center">
                   <h3 className="text-foreground text-sm font-medium">
-                    Necesitás cargar tu receta
+                    Podés comprar sin receta
                   </h3>
                   <p className="text-muted-foreground mt-2 text-sm">
-                    Tu carrito tiene un producto de anteojos de receta — no
-                    podemos armar tus lentes sin ella. Cargala y volvé a esta
-                    página para confirmar tu pedido.
+                    Estás comprando el armazón, que viene con lentes demo (sin
+                    graduación). Si querés que le armemos tus cristales
+                    graduados, cargá tu receta ahora o mandanosla después por
+                    WhatsApp: los cristales se cotizan aparte.
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
-                    <Button asChild>
+                    <Button asChild variant="outline">
                       <Link href="/cargar-receta">Cargar a mano</Link>
                     </Button>
                     <Button asChild variant="outline">
@@ -266,7 +269,7 @@ export function CheckoutPage({
           {/* Último punto antes de contratar: plazo de entrega a la vista
               (Ley 24.240 art. 10 inc. e). En retiro en local no aplica. */}
           {method !== 'pickup' && (
-            <ShippingTimeNotice prescription={cartRequiresPrescription(cart)} />
+            <ShippingTimeNotice prescription={cartHasRxFrames(cart)} />
           )}
 
           <Button
@@ -277,7 +280,6 @@ export function CheckoutPage({
               needsAddressForDelivery ||
               branchNotChosen ||
               cart.hasIssues ||
-              needsPrescription ||
               dniInvalid
             }
           >

@@ -6,7 +6,7 @@ import { CartItemRow } from '@/components/cart/cart-item-row';
 import { CouponInput } from '@/components/cart/coupon-input';
 import { ShippingCalculator } from '@/components/cart/shipping-calculator';
 import { ShippingTimeNotice } from '@/components/shipping/shipping-time-notice';
-import { cartRequiresPrescription } from '@/lib/checkout/prescription';
+import { cartHasRxFrames } from '@/lib/checkout/prescription';
 import { RecentlyViewed } from '@/components/recently-viewed/recently-viewed';
 import { formatPriceCents } from '@/lib/format/currency';
 import { getWhatsappLinkWithContext } from '@/lib/site/business';
@@ -116,7 +116,7 @@ export function CartPage({
 
             <ShippingTimeNotice
               className="mt-4"
-              prescription={cartRequiresPrescription(cart)}
+              prescription={cartHasRxFrames(cart)}
             />
 
             <div className="bg-brand/10 border-brand/30 mt-4 rounded-lg border p-3">

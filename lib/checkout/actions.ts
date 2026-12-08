@@ -11,7 +11,7 @@ import { pickupQuote } from '@/lib/shipping';
 import { resolveShippingQuotes } from '@/lib/shipping-server';
 import { isCheckoutEnabled } from '@/lib/features';
 import { getPrescriptionFromCookie } from '@/lib/prescription-cookie/actions';
-import { cartRequiresPrescription } from './prescription';
+import { cartHasRxFrames } from './prescription';
 import {
   createOrderFromCart,
   fetchOrderForPayment,
@@ -165,22 +165,11 @@ export async function submitCheckout(
     };
   }
 
-  // Receta obligatoria ANTES de pagar si el carrito tiene algún producto de
-  // la categoría receta (regla dura del negocio — hallazgo #6, audit
-  // 2026-08-01, decisión founder). El checkout-page.tsx ya bloquea el botón
-  // "Confirmar pedido" en este caso, pero se re-valida acá server-side por
-  // defensa en profundidad (nunca confiar solo en el gate del cliente).
-  const needsPrescription = cartRequiresPrescription(resolved);
-  const prescription = needsPrescription
+  // Receta OPCIONAL (ADR-030): si el carrito tiene armazones de receta y el
+  // cliente la cargó, viaja con el pedido; si no, compra solo el armazón.
+  const prescription = cartHasRxFrames(resolved)
     ? await getPrescriptionFromCookie()
     : null;
-  if (needsPrescription && !prescription) {
-    return {
-      ok: false,
-      error:
-        'Necesitás cargar tu receta antes de confirmar el pedido. Podés hacerlo en /cargar-receta o /lector-de-receta.',
-    };
-  }
 
   // Shipping (cotización FINAL que se persiste):
   // - pickup: gratis.

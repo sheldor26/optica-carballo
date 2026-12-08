@@ -88,8 +88,10 @@ export default function Page() {
           aparte según tu receta.
         </li>
         <li>
-          <strong>Servicio de armado de lentes graduados</strong>: incluido
-          en compras de anteojos recetados monofocales estándar. Multifocales,
+          <strong>Servicio de armado de lentes graduados</strong>: opcional.
+          El precio publicado es solo del armazón y los cristales se cotizan
+          aparte. El armado está incluido cuando comprás los anteojos
+          recetados completos con cristales monofocales estándar. Multifocales,
           bifocales y graduaciones elevadas requieren atención presencial en
           el local.
         </li>
@@ -192,7 +194,8 @@ export default function Page() {
         <strong>
           Por ley, ningún anteojo recetado se vende sin receta válida
         </strong>{' '}
-        de oftalmólogo. La receta se valida antes
+        de oftalmólogo. Para comprar solo el armazón (con lentes demo, sin
+        graduación) no hace falta receta. La receta se valida antes
         del armado. Multifocales, bifocales y graduaciones elevadas requieren
         atención presencial en nuestro local.
       </p>

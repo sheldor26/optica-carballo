@@ -3,18 +3,19 @@ import type { ResolvedCart } from '@/lib/cart/types';
 import type { PrescriptionCookie } from '@/lib/prescription-cookie/types';
 
 /**
- * `true` si el carrito tiene al menos un producto de la categoría receta —
- * el checkout no puede confirmar el pedido sin una receta cargada para
- * estos casos (regla dura del negocio: no vender recetados sin receta
- * válida; hallazgo #6, audit 2026-08-01, decisión founder: obligatoria
- * ANTES de pagar).
+ * `true` si el carrito tiene al menos un armazón de la categoría receta.
  *
- * Sin `'server-only'` a propósito — funciones puras sobre datos planos, se
- * reusan tanto en server (checkout page/actions) como en el componente
- * cliente `CheckoutPage` para no duplicar el criterio de qué categoría
- * requiere receta.
+ * La receta es OPCIONAL (decisión del founder 2026-12-08, ADR-030): online se
+ * vende el ARMAZÓN (viene con lentes demo, sin graduación; los cristales se
+ * cotizan aparte), así que no hace falta receta para comprarlo. La regla dura
+ * "no vender recetados sin receta" sigue valiendo para los cristales graduados:
+ * la receta se pide y se valida antes de armar. Este helper solo decide si se
+ * ofrece cargarla (y si se avisa del plazo de armado).
+ *
+ * Sin `'server-only'` a propósito — función pura sobre datos planos, se reusa
+ * en server (checkout page/actions) y en componentes cliente.
  */
-export function cartRequiresPrescription(cart: ResolvedCart): boolean {
+export function cartHasRxFrames(cart: ResolvedCart): boolean {
   return cart.items.some(
     (item) => item.categorySlug === CATEGORIES.rx.slug,
   );

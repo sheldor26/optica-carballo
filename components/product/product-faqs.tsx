@@ -32,7 +32,7 @@ const SOL_FAQS: Faq[] = [
  * hay "subir al checkout", solo WhatsApp. */
 function recetaFaqs(): Faq[] {
   const recetaStep = isCheckoutEnabled()
-    ? 'en ese caso te la vamos a pedir al confirmar el pedido (cargala antes en /cargar-receta o con el lector IA) o nos la mandás por WhatsApp y la verificamos antes de armar'
+    ? 'la podés cargar en el checkout, que es opcional (o antes en /cargar-receta o con el lector IA), o nos la mandás por WhatsApp, y la verificamos antes de armar'
     : 'en ese caso nos la mandás por WhatsApp y la verificamos antes de armar';
 
   return [

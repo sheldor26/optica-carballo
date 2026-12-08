@@ -92,7 +92,7 @@ export const FAQS: FaqItem[] = [
     category: 'envios',
     question: '¿Cuánto tarda en llegar mi pedido?',
     answer:
-      `Es una estimación y depende de tu zona y de Correo Argentino. Contando desde que se acredita el pago (incluye la preparación y el despacho): NEA y Litoral ${eta('nea')}; Buenos Aires, Córdoba, Santa Fe y La Pampa ${eta('centro')}; Cuyo y NOA ${eta('cuyo_noa')}; Patagonia ${eta('patagonia')}; Tierra del Fuego ${eta('tierra_del_fuego')}. En la ficha del producto, el carrito y el checkout ves el plazo para tu provincia o código postal. En anteojos con receta, el plazo corre desde que armamos tus lentes. Te enviamos el código de seguimiento por email apenas despachamos el paquete para que puedas seguir el envío.`,
+      `Es una estimación y depende de tu zona y de Correo Argentino. Contando desde que se acredita el pago (incluye la preparación y el despacho): NEA y Litoral ${eta('nea')}; Buenos Aires, Córdoba, Santa Fe y La Pampa ${eta('centro')}; Cuyo y NOA ${eta('cuyo_noa')}; Patagonia ${eta('patagonia')}; Tierra del Fuego ${eta('tierra_del_fuego')}. En la ficha del producto, el carrito y el checkout ves el plazo para tu provincia o código postal. Si sumás cristales graduados, el plazo corre desde que armamos tus lentes. Te enviamos el código de seguimiento por email apenas despachamos el paquete para que puedas seguir el envío.`,
   },
   {
     id: 'costo-envio',
@@ -178,7 +178,7 @@ export const FAQS: FaqItem[] = [
     featured: true,
     question: '¿Venden anteojos con receta médica?',
     answer:
-      'Sí, vendemos armazones para anteojos de receta. Si tu receta es de visión simple (monofocal) y dentro de graduaciones estándar, te armamos las lentes y te enviamos los anteojos completos. Si necesitás multifocales, bifocales o tenés una graduación elevada, el armado se hace de forma presencial en nuestra óptica de Virasoro — son casos que requieren mediciones que no se pueden tomar a distancia. En esos casos, escribinos por WhatsApp y coordinamos.',
+      'Sí, vendemos armazones para anteojos de receta. Si tu receta es de visión simple (monofocal) y dentro de graduaciones estándar, podemos armarte las lentes y enviarte los anteojos completos. El precio publicado es solo del armazón; los cristales se cotizan aparte. También podés comprar solo el armazón, sin receta. Si necesitás multifocales, bifocales o tenés una graduación elevada, el armado se hace de forma presencial en nuestra óptica de Virasoro — son casos que requieren mediciones que no se pueden tomar a distancia. En esos casos, escribinos por WhatsApp y coordinamos.',
   },
   {
     id: 'que-receta-acepto',
