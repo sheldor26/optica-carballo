@@ -20,6 +20,9 @@ stock sí se pueden tomar de esas fuentes.
 
 ## 🔴 Bloqueando ahora
 
+- [ ] **Rusty Blion** (2026-12-09, SKU 128880/1/2): peso. No bloquea.
+- [ ] **Vulk Let Di** (2026-12-09, SKU 129205): peso (graduadas: confirmado). No bloquea.
+- [x] **Rusty Darlin** (2026-12-09): medidas pasadas y cargadas (52-13-145, alto 55, ancho total 144). Las placas viejas de ML de este modelo dicen ancho 135 y alto 47.
 - [ ] **Reef 5292 clip-on** (2026-12-07, cargado en la web con 5 colores): peso. No bloquea.
 - [ ] **Reef 269 Drift** (2026-12-07, ya publicado y cargado): peso, y antirreflex interno del C08 (sin unidades para mirar; revisar al reponer). No bloquea. En ML, corregir la ficha del C02 (lente 6.1, puente 1.7, varilla 12.5, Sin género) y la altura del C08 (4.4).
 - [ ] **Razón social y domicilio fiscal.** El **CUIT ya lo pasaste** el 2026-08-26

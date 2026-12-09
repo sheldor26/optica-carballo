@@ -23,6 +23,7 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
   'peltre-terminales-azules': 'Peltre con terminales azules',
   // Reef 155 Ali (seed 164): un slug nuevo; negro-mate, negro-brillo, marron-transparente, gris-oscuro, azul-espejado y marron ya existen.
   'negro-brillo-patillas-rojas': 'Negro brillo con patillas rojas',
+  'negro-brillo-patillas-marrones': 'Negro brillo con patillas marrones',
   // Reef 183 Bolero (seed 163): un slug nuevo; negro-brillo, negro-mate, marron-transparente y gris-oscuro-transparente ya existen.
   'negro-mate-detalle-naranja': 'Negro mate con detalle naranja',
   'negro-mate-detalles-verde-lima': 'Negro mate con detalles verde lima',
@@ -176,6 +177,8 @@ const LENS_COLOR_LABELS: Record<string, string> = {
   amarillo: 'Amarillo',
   // Vulk The Phone (seed 203): dos degradés verdes nuevos; verde-oscuro y gris-oscuro-degrade ya existen.
   // Vulk Day Light IVORY/BP2021 (seed 204): marrón que vira a rojizo; `marron-degrade` no dice "rojizo".
+  // Rusty Darlin L.Rose-Pink/GVP15 (seed 228): violeta arriba que baja a rosa.
+  'violeta-rosa-degrade': 'Violeta a rosa degradé',
   'marron-rojizo-degrade': 'Marrón rojizo degradé',
   'verde-oscuro-degrade': 'Verde oscuro degradé',
   'verde-claro-degrade': 'Verde claro degradé',

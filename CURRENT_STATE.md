@@ -5,6 +5,27 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🕶️ Rusty Blion: publicado en ML y cargado en la web con 3 colores (2026-12-09)
+**Qué se hizo:** producto NUEVO `rusty-blion` (seed 230, aplicado): 128880 gris degradé (`MLA1563835756`, stock 2), 128881 rojo (`MLA2105606736`, stock 1), $92.765,40; 128882 negro mate con verde (`MLA4297827832`, $92.767, stock 3). 7 imágenes.
+**Decisiones:** cuadrado unisex, G-Flex y policarbonato, polarizado, UV400 cat 3, bisagras metálicas flex, 51-19-145, alto 53, ancho 141. Foto del mismo ancho que la grilla, sin override.
+**Problemas:** en ML la ficha del 128882 dice forma "Rectangular" (es cuadrada); las 2 publicaciones viejas dicen alto 47, ancho 140 y mujer. Lente roja: posible espejada, sin confirmar.
+**Pendiente:** peso.
+**Próximo paso exacto:** subido a `main` a pedido del founder; seguir con el próximo modelo.
+
+### 🕶️ Vulk Let Di SBLK/S10 POL (SKU 129205): publicado en ML y cargado en la web (2026-12-09)
+**Qué se hizo:** producto NUEVO `vulk-let-di` (seed 229, aplicado): `MLA4297874598`, $130.920, stock 3, 3 fotos. Kit ML en `marketing/placas-ml/SUBIR-vulk-let-di-sblk-s10/ml/`.
+**Decisiones:** ovalado unisex, acetato, bisagras de acero sin flex, polarizado, UV400 cat 3, 53-20-140, ancho 143, alto 32, graduable. Título con "lentes de sol" (`SEO_STRATEGY.md`). Sin peso. Foto del mismo ancho que la grilla, sin override.
+**Problemas:** `hide_prescription_faq` copiado de un seed anterior ocultaba la FAQ de graduación en un modelo graduable; se sacó del Let Di y del Darlin (ver `MISTAKES.md`). En ML: la ficha dice patilla 14,3 cm (es 14) y la descripción empieza con el título y la ficha pegados.
+**Verificado:** SELECT, ficha 200 en producción con title correcto y presente en `/anteojos-de-sol/vulk`.
+**Pendiente:** nada de esta carga.
+**Próximo paso exacto:** subido a `main` a pedido del founder; seguir con el próximo modelo.
+
+### 🕶️ Rusty Darlin: publicado en ML y cargado en la web con 3 colores (2026-12-09)
+**Qué se hizo:** producto NUEVO `rusty-darlin` (seed 228, aplicado): 960194 negro mate polarizado (`MLA2415984998`, $101.039,40, stock 3), 960192 rosa claro (`MLA2425644716`, $90.711,60, stock 2) y 960191 negro brillo con patillas marrones (`MLA4297809512`, $90.711, stock 2). 7 fotos oficiales.
+**Decisiones:** medidas del founder 52-13-145, alto 55, ancho 144. La descripción no nombra colores (BUSINESS_POLICIES #8). Revisado por `seo-strategist` y `catalog-loader`.
+**Pendiente en ML:** la ficha del 960191 dice ancho de lente 14,4 cm (es 5,2); placas y descripciones del 960192 y 960194 dicen ancho 135 y alto 47.
+**Próximo paso exacto:** subido a `main` a pedido del founder; seguir con el próximo modelo.
+
 ### 🧲 Mormaii Swap NG2 MAG C03 (azul gris mate): publicado en ML y cargado en la web (2026-12-07)
 **Qué se hizo:** cuarta variante de `mormaii-swap-ng2-mag-receta` (seed 227): `SWAP-NG2-MAG-AZUL-GRIS`, `MLA4288509400`, $154.990, stock 3, 3 fotos (perfil, frente, clips) y la descripción pasa a 4 variantes. Kit ML en `marketing/placas-ml/SUBIR-mormaii-swap-ng2-c03/`.
 **Decisiones:** sin cambios de title ni meta (por eso no se llamó a los agentes). Alto 44 mm (el del founder, seed 145), no el 38 que dice la descripción del C03 en ML.

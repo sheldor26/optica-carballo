@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-09 — Copié un atributo de otro seed y oculté la FAQ de graduación
+**Qué pasó:** cargué Darlin (en producción) y preparé Let Di con `hide_prescription_faq: true`, siendo los dos graduables. El Darlin quedó sin la pregunta "¿se les puede poner graduación?". Lo detectó `catalog-loader` revisando el Let Di.
+**Causa raíz:** usé un seed anterior como plantilla y arrastré la opción sin leer qué hace.
+**Regla:** al partir de otro seed, cada atributo que apague o esconda algo (`hide_*`) se pone sólo si ESTE modelo lo necesita; `hide_prescription_faq` va únicamente en modelos que no admiten graduación.
+
 ## 2026-12-07 — Corrí el diagnóstico de ML con un ID de categoría que puse de memoria
 **Qué pasó:** pasé `--categoria MLA417129` a `pnpm ml:diag` sin haberlo leído de ningún lado. Repetido enseguida con la categoría real del item (MLA417127); sin efecto.
 **Causa raíz:** completé un parámetro "de receta" por parecido con el de sol que trae el script.
