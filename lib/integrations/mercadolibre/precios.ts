@@ -30,14 +30,15 @@
  * (estado, título, envío, cuotas, variantes, condiciones de venta). Ante la
  * primera diferencia se frena y las que faltan no se intentan.
  *
- * LA GEMELA DE CATÁLOGO
+ * LAS DE CATÁLOGO
  *
- * Una publicación tradicional atada a UNA de catálogo (y esa atada sólo a ella,
- * sin colores) se cambia junto con su gemela: Juan quiere el mismo precio en las
- * dos (03/12/2026). Las dos se revisan ANTES de escribir nada; primero se cambia
- * la tradicional y, si Mercado Libre no movió sola la de catálogo, se la cambia
- * y se comprueban las dos. Cualquier otro tipo de atadura no se toca. El pedido
- * nunca puede apuntar a la de catálogo: sólo se llega a ella por la tradicional.
+ * Una publicación tradicional atada a una o más de catálogo (con colores, suele
+ * haber una por color) se cambia junto con ellas: Juan quiere el mismo precio en
+ * todas (03/12/2026 para la atada a una; 10/12/2026 para las de varios colores).
+ * Cada una tiene que ser de catálogo, sin colores propios y atada sólo a esta.
+ * Se revisan TODAS antes de escribir nada; primero se cambia la tradicional y
+ * después las de catálogo que Mercado Libre no haya movido solo. El pedido nunca
+ * puede apuntar a una de catálogo: sólo se llega a ellas por la tradicional.
  */
 
 export const ML_ITEM_ID = /^MLA\d{5,15}$/;
@@ -147,27 +148,36 @@ function ataduras(item: unknown): { id: string | null; deColor: boolean }[] {
   ];
 }
 
+/** Más de estas por publicación no entran en el tiempo de un pedido. */
+export const MAXIMO_DE_GEMELAS = 10;
+
 /**
- * La gemela que habría que cambiar junto con esta. `id` null: no está atada.
- * Con `motivo`, la atadura no es la simple (una sola, sin colores) y no se toca.
+ * Las de catálogo que habría que cambiar junto con esta. Vacío: no está atada.
+ * Con `motivo`, la atadura no se puede resolver sola y no se toca.
  */
-export function gemelaDe(item: unknown): { id: string | null; motivo: string | null } {
-  const atadas = ataduras(item);
-  if (atadas.length === 0) return { id: null, motivo: null };
-  const no = (que: string) => ({ id: null, motivo: `está atada a ${que}: cambiale el precio a mano` });
-  if (atadas.length > 1) return no('más de una publicación');
-  const [una] = atadas;
-  if (una!.deColor || fotoDelItem(item).variaciones.length > 0) return no('otra por colores');
-  if (!una!.id || !ML_ITEM_ID.test(una!.id)) return no('otra que no se puede identificar');
-  return { id: una!.id, motivo: null };
+export function gemelasDe(item: unknown): { ids: string[]; motivo: string | null } {
+  const todas = ataduras(item).map((a) => a.id);
+  const no = (que: string) => ({ ids: [], motivo: `está atada a ${que}: cambiale el precio a mano` });
+  const ids = [...new Set(todas.filter((id): id is string => id !== null && ML_ITEM_ID.test(id)))];
+  if (todas.some((id) => id === null || !ML_ITEM_ID.test(id))) return no('otra que no se puede identificar');
+  if (ids.length > MAXIMO_DE_GEMELAS) return no(`más de ${MAXIMO_DE_GEMELAS} publicaciones`);
+  return { ids, motivo: null };
 }
 
-/** Es la de catálogo atada a `itemId` y a nadie más. Null: sí. */
-function motivoDeVinculo(gemela: unknown, itemId: string): string | null {
-  if ((gemela as { catalog_listing?: unknown } | null)?.catalog_listing !== true) {
-    return 'no es una publicación de catálogo';
-  }
-  return gemelaDe(gemela).id === itemId ? null : 'no está atada solamente a esta';
+/**
+ * Es de catálogo y está atada a `itemId` y a nadie más (a uno de sus `colores`,
+ * si dice a cuál). Null: sí.
+ */
+function motivoDeVinculo(gemela: unknown, itemId: string, colores: string[]): string | null {
+  const i = esObjeto(gemela) ? gemela : {};
+  if (i.catalog_listing !== true) return 'no es una publicación de catálogo';
+  const suyas = lista(i.item_relations);
+  const una = suyas.length === 1 && esObjeto(suyas[0]) ? suyas[0] : null;
+  const color = una?.variation_id;
+  const otroColor = color !== undefined && color !== null && colores.length > 0 && !colores.includes(String(color));
+  return una?.id === itemId && fotoDelItem(i).variaciones.length === 0 && !otroColor
+    ? null
+    : 'no está atada solamente a esta';
 }
 
 /** Estado, moneda y oferta: lo que impide tocar cualquiera de las dos. */
@@ -190,16 +200,16 @@ function motivoComun(item: unknown): string | null {
  * Por qué NO tocar esta publicación. Null: se puede.
  *
  * Nunca se pide el cambio sobre una de catálogo (regla de Juan: se trabaja sobre
- * las tradicionales). Si está atada, sólo se acepta la atadura simple; que la
- * gemela sirva lo decide `motivoParaNoTocarGemela`.
+ * las tradicionales). Si está atada, que cada una de catálogo sirva lo decide
+ * `motivoParaNoTocarGemela`.
  */
 export function motivoParaNoTocar(item: unknown, de: number): string | null {
   const i = esObjeto(item) ? item : {};
   if (i.catalog_listing === true) return 'es una publicación de catálogo: no se toca';
   const comun = motivoComun(i);
   if (comun) return comun;
-  const atadura = gemelaDe(i);
-  if (atadura.motivo) return atadura.motivo;
+  const atadas = gemelasDe(i);
+  if (atadas.motivo) return atadas.motivo;
   const foto = fotoDelItem(i);
   if (foto.precio === null) return 'no se pudo leer su precio';
   if (!igual(foto.precio, de)) {
@@ -213,17 +223,18 @@ export function motivoParaNoTocar(item: unknown, de: number): string | null {
 }
 
 /**
- * Por qué NO tocar la gemela de `itemId`. Null: es su gemela de catálogo y está
- * en el precio de antes o ya en el nuevo.
+ * Por qué NO tocar una de catálogo de `itemId`. Null: es suya y está en el
+ * precio de antes o ya en el nuevo.
  */
 export function motivoParaNoTocarGemela(
   gemela: unknown,
   itemId: string,
   de: number,
   a: number,
+  colores: string[] = [],
 ): string | null {
   const i = esObjeto(gemela) ? gemela : {};
-  const comun = motivoDeVinculo(i, itemId) ?? motivoComun(i);
+  const comun = motivoDeVinculo(i, itemId, colores) ?? motivoComun(i);
   if (comun) return comun;
   const precio = fotoDelItem(i).precio!;
   if (!igual(precio, de) && !igual(precio, a)) {
@@ -310,8 +321,8 @@ export type ResultadoDeCambio = {
   despues: Foto | null;
   /** Lo que se mandaría (simulacro) o se mandó. */
   cuerpo: Record<string, unknown> | null;
-  /** La de catálogo atada a esta, si la tiene. */
-  gemela?: { id: string; antes: Foto | null; despues: Foto | null };
+  /** Las de catálogo atadas a esta, si las tiene. */
+  gemelas?: { id: string; antes: Foto | null; despues: Foto | null }[];
 };
 
 export type DependenciasDePrecios = {
@@ -335,6 +346,10 @@ const ESPERA_ENTRE_PUBLICACIONES_MS = 1_000;
 export const MAXIMO_PARA_EMPEZAR_OTRA_MS = 20_000;
 /** Pasado este tiempo no se le escribe a la de catálogo: se completa al reintentar. */
 export const MAXIMO_PARA_ESCRIBIR_LA_GEMELA_MS = 30_000;
+/** Cuánto se espera, y cuántas veces, cuando Mercado Libre contesta que va muy seguido. */
+export const ESPERAS_ANTE_EL_LIMITE_MS = [5_000, 10_000];
+/** Una espera que terminaría después de esto no se hace: queda para la próxima vuelta. */
+export const MAXIMO_PARA_REINTENTAR_MS = 25_000;
 
 export class EscrituraApagada extends Error {
   constructor() {
@@ -344,15 +359,43 @@ export class EscrituraApagada extends Error {
 
 type Resultado = Omit<ResultadoDeCambio, 'itemId'>;
 
-/** Escribe un precio, espera y vuelve a leer. */
-async function escribirYReleer(
+/**
+ * Escribe un precio.
+ *
+ * Si Mercado Libre contesta `rate_limited`, espera y vuelve a mirar: puede que
+ * el precio ya esté (a la de catálogo la suele mover solo), y entonces devuelve
+ * lo leído en `item`. Si no está, insiste únicamente si la publicación sigue en
+ * condiciones de cambiarse (`impide`).
+ */
+async function escribirPrecio(
   deps: DependenciasDePrecios,
   itemId: string,
   cuerpo: Record<string, unknown>,
+  a: number,
+  impide: (item: unknown) => string | null,
+  transcurrido: () => number,
+): Promise<{ ok: true; item?: unknown } | { ok: false; motivo: string }> {
+  const rechazo = (motivo: string) => ({ ok: false as const, motivo: `Mercado Libre no aceptó el cambio: ${motivo}` });
+  let escrito = await deps.escribir(itemId, cuerpo);
+  for (const espera of ESPERAS_ANTE_EL_LIMITE_MS) {
+    if (escrito.ok || escrito.motivo !== 'rate_limited') break;
+    if (transcurrido() + espera > MAXIMO_PARA_REINTENTAR_MS) break;
+    await deps.esperar(espera);
+    const vista = await deps.leer(itemId);
+    if (!vista.ok) break;
+    if (quedoElPrecio(vista.item, a)) return vista;
+    const no = impide(vista.item);
+    if (no) return rechazo(`${escrito.motivo}, y al volver a mirarla ${no}`);
+    escrito = await deps.escribir(itemId, cuerpo);
+  }
+  return escrito.ok ? { ok: true } : rechazo(escrito.motivo);
+}
+
+/** Vuelve a leer una publicación a la que se le acaba de escribir. */
+async function releer(
+  deps: DependenciasDePrecios,
+  itemId: string,
 ): Promise<{ ok: true; item: unknown } | { ok: false; motivo: string }> {
-  const escrito = await deps.escribir(itemId, cuerpo);
-  if (!escrito.ok) return { ok: false, motivo: `Mercado Libre no aceptó el cambio: ${escrito.motivo}` };
-  await deps.esperar(ESPERA_DESPUES_DE_ESCRIBIR_MS);
   const leida = await deps.leer(itemId);
   return leida.ok
     ? leida
@@ -370,7 +413,7 @@ function comprobar(antes: unknown, despues: unknown, a: number): string | null {
   return null;
 }
 
-/** Una publicación (y su gemela de catálogo, si la tiene). */
+/** Una publicación (y sus de catálogo, si las tiene). */
 async function cambiarUna(
   deps: DependenciasDePrecios,
   modo: Pedido['modo'],
@@ -391,14 +434,13 @@ async function cambiarUna(
   // que las demás reglas: no es tocar, es comprobar.
   const propiaLista = quedoElPrecio(item, c.a);
 
-  const atadura = gemelaDe(item);
-  // Si la atadura no es la simple, la frena `motivoParaNoTocar` (o, ya estando en
-  // el precio, se avisa que la otra no se pudo comprobar).
-  if (propiaLista && atadura.motivo) {
-    return { ...base, estado: 'no_se_toca', motivo: `Ya tiene el precio nuevo, pero ${atadura.motivo}`, antes };
+  const atadas = gemelasDe(item);
+  // Si la atadura no se puede resolver, la frena `motivoParaNoTocar` (o, ya
+  // estando en el precio, se avisa que las otras no se pudieron comprobar).
+  if (propiaLista && atadas.motivo) {
+    return { ...base, estado: 'no_se_toca', motivo: `Ya tiene el precio nuevo, pero ${atadas.motivo}`, antes };
   }
-  const idGemela = atadura.id;
-  if (propiaLista && !idGemela) {
+  if (propiaLista && atadas.ids.length === 0) {
     return { ...base, estado: 'ya_aplicado', motivo: 'Ya estaba publicada a ese precio.', antes, despues: antes };
   }
 
@@ -407,74 +449,131 @@ async function cambiarUna(
     if (no) return { ...base, estado: 'no_se_toca', motivo: no, antes };
   }
 
-  let gemela: { id: string; item: unknown; lista: boolean } | null = null;
-  if (idGemela) {
-    const otra = await deps.leer(idGemela);
-    if (!otra.ok) return { ...base, motivo: `No se pudo leer su publicación de catálogo ${idGemela}: ${otra.motivo}`, antes };
-    gemela = { id: idGemela, item: otra.item, lista: quedoElPrecio(otra.item, c.a) };
-    if (propiaLista && gemela.lista && !motivoDeVinculo(gemela.item, c.itemId)) {
-      return { ...base, estado: 'ya_aplicado', motivo: 'Ya estaba publicada a ese precio, igual que la de catálogo.', antes, despues: antes, gemela: { id: gemela.id, antes: fotoDelItem(gemela.item), despues: fotoDelItem(gemela.item) } };
-    }
-    // Se revisan las dos antes de escribir, para no dejar una cambiada y la otra no.
-    const propia = propiaLista ? motivoComun(item) : null;
-    if (propia) {
-      return { ...base, estado: 'no_se_toca', motivo: `Ya tiene el precio nuevo, pero falta la de catálogo ${gemela.id} y esta ${propia}`, antes };
-    }
-    const no = motivoParaNoTocarGemela(gemela.item, c.itemId, c.de, c.a);
+  const colores = antes.variaciones.map((v) => v.id);
+  const gemelas: { id: string; item: unknown }[] = [];
+  for (const id of atadas.ids) {
+    const otra = await deps.leer(id);
+    if (!otra.ok) return { ...base, motivo: `No se pudo leer su publicación de catálogo ${id}: ${otra.motivo}`, antes };
+    gemelas.push({ id, item: otra.item });
+  }
+  const fotos = gemelas.map((g) => ({ id: g.id, antes: fotoDelItem(g.item), despues: null as Foto | null }));
+  const falta = gemelas.find((g) => !quedoElPrecio(g.item, c.a) || motivoDeVinculo(g.item, c.itemId, colores));
+  if (propiaLista && !falta) {
+    return { ...base, estado: 'ya_aplicado', motivo: 'Ya estaba publicada a ese precio, igual que en catálogo.', antes, despues: antes, gemelas: fotos.map((f) => ({ ...f, despues: f.antes })) };
+  }
+  // Se revisan todas antes de escribir, para no dejar unas cambiadas y otras no.
+  const propia = propiaLista ? motivoComun(item) : null;
+  if (propia) {
+    return { ...base, estado: 'no_se_toca', motivo: `Ya tiene el precio nuevo, pero falta la de catálogo ${falta!.id} y esta ${propia}`, antes };
+  }
+  for (const g of gemelas) {
+    const no = motivoParaNoTocarGemela(g.item, c.itemId, c.de, c.a, colores);
     if (no) {
-      const quien = `su publicación de catálogo ${gemela.id}: ${no}`;
+      const quien = `su publicación de catálogo ${g.id}: ${no}`;
       return { ...base, estado: 'no_se_toca', motivo: propiaLista ? `Ya tiene el precio nuevo, pero no ${quien}` : `No se tocó por ${quien}`, antes };
     }
   }
 
-  const fotoGemela = gemela ? { id: gemela.id, antes: fotoDelItem(gemela.item), despues: null as Foto | null } : undefined;
   const cuerpo = propiaLista ? { price: c.a } : cuerpoDelCambio(item, c.a);
-  const hecho: Resultado = { ...base, antes, cuerpo, gemela: fotoGemela };
+  const hecho: Resultado = { ...base, antes, cuerpo, ...(gemelas.length > 0 ? { gemelas: fotos } : {}) };
   if (modo === 'simular') return { ...hecho, estado: 'simulado' };
+  if (gemelas.length > 0 && transcurrido() > MAXIMO_PARA_ESCRIBIR_LA_GEMELA_MS) {
+    return { ...hecho, motivo: 'Mercado Libre está lento: no se cambió nada. Volvé a aplicarla.' };
+  }
 
   let ahora = item;
   if (!propiaLista) {
-    const r = await escribirYReleer(deps, c.itemId, cuerpo);
+    const r = await escribirPrecio(deps, c.itemId, cuerpo, c.a, (i) => motivoParaNoTocar(i, c.de), transcurrido);
     if (!r.ok) return { ...hecho, motivo: r.motivo };
-    ahora = r.item;
+    if (r.item !== undefined) ahora = r.item;
+    else {
+      await deps.esperar(ESPERA_DESPUES_DE_ESCRIBIR_MS);
+      const vuelta = await releer(deps, c.itemId);
+      if (!vuelta.ok) return { ...hecho, motivo: vuelta.motivo };
+      ahora = vuelta.item;
+    }
     const mal = comprobar(item, ahora, c.a);
     if (mal) return { ...hecho, motivo: mal, despues: fotoDelItem(ahora) };
   }
-  if (!gemela) return { ...hecho, estado: 'cambiado', despues: fotoDelItem(ahora) };
+  if (gemelas.length === 0) return { ...hecho, estado: 'cambiado', despues: fotoDelItem(ahora) };
 
-  const fallaGemela = (que: string, despues: Foto | null = null): Resultado => ({
-    ...hecho,
-    motivo: `La publicación quedó en ${c.a}, pero la de catálogo ${gemela.id} no se pudo dejar igual: ${que}`,
-    despues: fotoDelItem(ahora),
-    gemela: { ...fotoGemela!, despues },
-  });
-
-  // Mercado Libre puede haber movido sola la de catálogo: si acabamos de escribir
-  // la tradicional, se la vuelve a mirar antes de escribirle.
-  let vista = propiaLista ? ({ ok: true, item: gemela.item } as const) : await deps.leer(gemela.id);
-  if (!vista.ok) return fallaGemela(`no se pudo leer: ${vista.motivo}`);
-  let escribioGemela = false;
-  if (!quedoElPrecio(vista.item, c.a)) {
-    const no = motivoParaNoTocarGemela(vista.item, c.itemId, c.de, c.a);
-    if (no) return fallaGemela(no, fotoDelItem(vista.item));
-    if (transcurrido() > MAXIMO_PARA_ESCRIBIR_LA_GEMELA_MS) {
-      return fallaGemela('Mercado Libre está lento y no alcanzó el tiempo: volvé a aplicarla.', fotoDelItem(vista.item));
+  // Las de catálogo: primero se escriben todas las que falten y después se
+  // comprueban juntas, para no esperar a Mercado Libre una vez por cada una.
+  const problemas: { id: string; que: string }[] = [];
+  const vistas = new Map<string, unknown>();
+  const porComprobar: string[] = [];
+  let escritas = 0;
+  for (const g of gemelas) {
+    // Mercado Libre puede haberla movido sola: si acabamos de escribir la
+    // tradicional, se la vuelve a mirar antes de escribirle.
+    const vista = propiaLista ? ({ ok: true, item: g.item } as const) : await deps.leer(g.id);
+    if (!vista.ok) {
+      problemas.push({ id: g.id, que: `no se pudo leer: ${vista.motivo}` });
+      break;
     }
-    vista = await escribirYReleer(deps, gemela.id, { price: c.a });
-    if (!vista.ok) return fallaGemela(vista.motivo);
-    escribioGemela = true;
+    vistas.set(g.id, vista.item);
+    if (quedoElPrecio(vista.item, c.a)) continue;
+    const no = motivoParaNoTocarGemela(vista.item, c.itemId, c.de, c.a, colores);
+    if (no) {
+      problemas.push({ id: g.id, que: no });
+      break;
+    }
+    if (transcurrido() > MAXIMO_PARA_ESCRIBIR_LA_GEMELA_MS) {
+      problemas.push({ id: g.id, que: 'Mercado Libre está lento y no alcanzó el tiempo: volvé a aplicarla.' });
+      break;
+    }
+    const r = await escribirPrecio(deps, g.id, { price: c.a }, c.a, (i) => motivoParaNoTocarGemela(i, c.itemId, c.de, c.a, colores), transcurrido);
+    if (!r.ok) {
+      problemas.push({ id: g.id, que: r.motivo });
+      break;
+    }
+    escritas += 1;
+    if (r.item !== undefined) vistas.set(g.id, r.item);
+    else porComprobar.push(g.id);
   }
-  const malGemela = comprobar(gemela.item, vista.item, c.a);
-  if (malGemela) return fallaGemela(malGemela, fotoDelItem(vista.item));
-  if (escribioGemela) {
-    // Escribirle a la de catálogo no tiene que haber movido la tradicional.
+  if (porComprobar.length > 0) await deps.esperar(ESPERA_DESPUES_DE_ESCRIBIR_MS);
+  for (const id of porComprobar) {
+    const vuelta = await releer(deps, id);
+    if (vuelta.ok) vistas.set(id, vuelta.item);
+    else {
+      problemas.push({ id, que: vuelta.motivo });
+      vistas.delete(id);
+    }
+  }
+  for (const [n, g] of gemelas.entries()) {
+    const vista = vistas.get(g.id);
+    if (vista === undefined) continue;
+    fotos[n]!.despues = fotoDelItem(vista);
+    // La que no se llegó a escribir ya está contada en `problemas`.
+    const mal = quedoElPrecio(vista, c.a) || porComprobar.includes(g.id) ? comprobar(g.item, vista, c.a) : null;
+    if (mal) problemas.push({ id: g.id, que: mal });
+  }
+
+  const sinQuedar = gemelas.filter((g) => !vistas.has(g.id) || !quedoElPrecio(vistas.get(g.id), c.a)).length;
+  const fallaGemela = (): Resultado => {
+    const [primero] = problemas;
+    const otras = Math.max(sinQuedar, problemas.length) - 1;
+    const resto = otras > 0 ? ` (y quedan otras ${otras}: volvé a aplicarla)` : '';
+    return {
+      ...hecho,
+      motivo: `La publicación quedó en ${c.a}, pero la de catálogo ${primero!.id} no se pudo dejar igual: ${primero!.que}${resto}`,
+      despues: fotoDelItem(ahora),
+    };
+  };
+  if (problemas.length > 0) return fallaGemela();
+
+  if (escritas > 0) {
+    // Escribirle a las de catálogo no tiene que haber movido la tradicional.
     const otraVez = await deps.leer(c.itemId);
-    if (!otraVez.ok) return fallaGemela(`se cambió, pero no se pudo volver a mirar la publicación: ${otraVez.motivo}`, fotoDelItem(vista.item));
+    if (!otraVez.ok) {
+      problemas.push({ id: gemelas[0]!.id, que: `se cambió, pero no se pudo volver a mirar la publicación: ${otraVez.motivo}` });
+      return fallaGemela();
+    }
     ahora = otraVez.item;
     const mal = comprobar(item, ahora, c.a);
-    if (mal) return { ...hecho, motivo: mal, despues: fotoDelItem(ahora), gemela: { ...fotoGemela!, despues: fotoDelItem(vista.item) } };
+    if (mal) return { ...hecho, motivo: mal, despues: fotoDelItem(ahora) };
   }
-  return { ...hecho, estado: 'cambiado', despues: fotoDelItem(ahora), gemela: { ...fotoGemela!, despues: fotoDelItem(vista.item) } };
+  return { ...hecho, estado: 'cambiado', despues: fotoDelItem(ahora) };
 }
 
 /**

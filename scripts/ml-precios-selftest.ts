@@ -173,9 +173,10 @@ async function main() {
     assert.match(motivoParaNoTocar(item({ original_price: 130000 }), 104885)!, /tachado/);
     assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA9' }] }), 104885)!, /atada/);
     assert.equal(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001' }] }), 104885), null);
-    assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001' }, { id: 'MLA2000000002' }] }), 104885)!, /más de una/);
-    assert.match(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001', variation_id: 5 }] }), 104885)!, /colores/);
-    assert.match(motivoParaNoTocar({ ...conColores(104885), item_relations: [{ id: 'MLA2000000001' }] }, 104885)!, /colores/);
+    // Varias o por colores se aceptan acá: cada una de catálogo se revisa aparte.
+    assert.equal(motivoParaNoTocar(item({ item_relations: [{ id: 'MLA2000000001' }, { id: 'MLA2000000002' }] }), 104885), null);
+    assert.equal(motivoParaNoTocar({ ...conColores(104885), item_relations: [{ id: 'MLA2000000001' }] }, 104885), null);
+    assert.match(motivoParaNoTocar(item({ item_relations: [{ id: null }] }), 104885)!, /no se puede identificar/);
     assert.match(motivoParaNoTocar(item({ price: null }), 104885)!, /no se pudo leer/);
     // Cambió desde que Juan lo miró.
     assert.match(motivoParaNoTocar(item({ price: 99000 }), 104885)!, /cambió desde que lo miraste/);
@@ -394,7 +395,7 @@ async function main() {
     assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
     assert.deepEqual(precios(ml), [110000, 110000]);
     assert.deepEqual(ml.cuentas.cuerpos.map((x) => [x.id, x.cuerpo]), [[T, { price: 110000 }], [G, { price: 110000 }]]);
-    assert.deepEqual([r[0]!.antes?.precio, r[0]!.despues?.precio, r[0]!.gemela?.antes?.precio, r[0]!.gemela?.despues?.precio], [104885, 110000, 104885, 110000]);
+    assert.deepEqual([r[0]!.antes?.precio, r[0]!.despues?.precio, r[0]!.gemelas?.[0]?.antes?.precio, r[0]!.gemelas?.[0]?.despues?.precio], [104885, 110000, 104885, 110000]);
     const vuelta = await cambiarPrecios(ml.deps, pedido('aplicar', [T, 110000, 104885]));
     assert.equal(vuelta[0]!.estado, 'cambiado');
     assert.deepEqual(precios(ml), [104885, 104885]);
@@ -444,7 +445,7 @@ async function main() {
     const ml = mercadoLibre(par(), {}, false);
     const r = await cambiarPrecios(ml.deps, { ...subir, modo: 'simular' });
     assert.equal(r[0]!.estado, 'simulado');
-    assert.equal(r[0]!.gemela?.id, G);
+    assert.equal(r[0]!.gemelas?.[0]?.id, G);
     assert.equal(ml.cuentas.escrituras, 0);
   });
 
@@ -531,6 +532,180 @@ async function main() {
     assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
     assert.deepEqual(precios(ml), [104885, 104885]);
     assert.equal(ml.cuentas.escrituras, 1);
+  });
+
+  /* ------------------------------------- una de catálogo por cada color */
+
+  const COLORES = [11, 12, 13];
+  const CAT = COLORES.map((n) => `MLA30000000${n}`);
+  /** Como las publicaciones reales: la atadura está en cada color, y la de catálogo dice a cuál. */
+  const unaPorColor = (extraCat: Record<number, object> = {}, precio = 104885) => [
+    item({
+      id: T,
+      price: precio,
+      variations: COLORES.map((n, i) => ({ id: n, price: precio, item_relations: [{ id: CAT[i], variation_id: null, stock_relation: 1 }] })),
+    }),
+    ...COLORES.map((n, i) =>
+      item({ id: CAT[i]!, price: precio, catalog_listing: true, item_relations: [{ id: T, variation_id: n, stock_relation: 1 }], ...extraCat[i] }),
+    ),
+  ];
+  const todos = (ml: ReturnType<typeof mercadoLibre>) => [T, ...CAT].map((id) => ml.tienda.get(id)!.price);
+
+  await caso('colores: se cambia la publicación y cada una de catálogo, y deshacer las devuelve', async () => {
+    const ml = mercadoLibre(unaPorColor());
+    const esperas: number[] = [];
+    const esperar = ml.deps.esperar;
+    ml.deps.esperar = async (ms) => {
+      esperas.push(ms);
+      await esperar(ms);
+    };
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.deepEqual(todos(ml), [110000, 110000, 110000, 110000]);
+    assert.deepEqual(ml.cuentas.cuerpos.map((x) => x.id), [T, ...CAT]);
+    assert.deepEqual(r[0]!.gemelas?.map((g) => [g.id, g.antes?.precio, g.despues?.precio]), CAT.map((id) => [id, 104885, 110000]));
+    assert.deepEqual(esperas, [4000, 4000], 'una espera por la publicación y una sola por todas las de catálogo');
+    const vuelta = await cambiarPrecios(ml.deps, pedido('aplicar', [T, 110000, 104885]));
+    assert.equal(vuelta[0]!.estado, 'cambiado', vuelta[0]!.motivo ?? '');
+    assert.deepEqual(todos(ml), [104885, 104885, 104885, 104885]);
+  });
+
+  await caso('colores: si una de catálogo no cierra, no se escribe ninguna', async () => {
+    for (const [extra, que] of [
+      [{ price: 99000 }, /99000/],
+      [{ original_price: 150000 }, /tachado/],
+      [{ status: 'closed' }, /no está activa/],
+      [{ catalog_listing: false }, /no es una publicación de catálogo/],
+      [{ item_relations: [{ id: 'MLA1000000009', variation_id: 13 }] }, /no está atada solamente/],
+      [{ item_relations: [{ id: T, variation_id: 99 }] }, /no está atada solamente/],
+    ] as const) {
+      const ml = mercadoLibre(unaPorColor({ 2: extra }));
+      const r = await cambiarPrecios(ml.deps, subir);
+      assert.equal(r[0]!.estado, 'no_se_toca', JSON.stringify(extra));
+      assert.match(r[0]!.motivo!, que);
+      assert.match(r[0]!.motivo!, /MLA3000000013/);
+      assert.equal(ml.cuentas.escrituras, 0, JSON.stringify(extra));
+    }
+  });
+
+  await caso('colores: una pausada sin stock se cambia igual', async () => {
+    const ml = mercadoLibre(unaPorColor({ 1: { status: 'paused', sub_status: ['out_of_stock'] } }));
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.deepEqual(todos(ml), [110000, 110000, 110000, 110000]);
+  });
+
+  await caso('colores: si falla la del medio se avisa, y reintentar completa sólo las que faltan', async () => {
+    const conducta: Conducta = { rechaza: new Set([CAT[1]!]) };
+    const ml = mercadoLibre(unaPorColor(), conducta);
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.match(r[0]!.motivo!, /quedó en 110000.*MLA3000000012.*quedan otras 1/);
+    assert.deepEqual(todos(ml), [110000, 110000, 104885, 104885]);
+    conducta.rechaza!.clear();
+    const antes = ml.cuentas.escrituras;
+    const otra = await cambiarPrecios(ml.deps, subir);
+    assert.equal(otra[0]!.estado, 'cambiado', otra[0]!.motivo ?? '');
+    assert.equal(ml.cuentas.escrituras - antes, 2);
+    assert.deepEqual(todos(ml), [110000, 110000, 110000, 110000]);
+    assert.equal((await cambiarPrecios(ml.deps, subir))[0]!.estado, 'ya_aplicado');
+  });
+
+  await caso('colores: si Mercado Libre ignora una escritura o toca otra cosa, es fallo', async () => {
+    for (const [conducta, que] of [
+      [{ ignora: new Set([CAT[2]!]) }, /quedó en 104885/],
+      [{ tocaOtraCosa: new Set([CAT[2]!]) }, /cambió otra cosa/],
+    ] as const) {
+      const ml = mercadoLibre(unaPorColor(), conducta);
+      const r = await cambiarPrecios(ml.deps, subir);
+      assert.equal(r[0]!.estado, 'fallo');
+      assert.match(r[0]!.motivo!, /MLA3000000013/);
+      assert.match(r[0]!.motivo!, que);
+    }
+  });
+
+  await caso('colores: simulacro lee todas y no escribe ninguna', async () => {
+    const ml = mercadoLibre(unaPorColor(), {}, false);
+    const r = await cambiarPrecios(ml.deps, { ...subir, modo: 'simular' });
+    assert.equal(r[0]!.estado, 'simulado', r[0]!.motivo ?? '');
+    assert.equal(r[0]!.gemelas?.length, 3);
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  await caso('colores: más de diez atadas no se toca', async () => {
+    const muchas = Array.from({ length: 11 }, (_, i) => ({ id: `MLA40000000${10 + i}` }));
+    const ml = mercadoLibre([item({ id: T, item_relations: muchas })]);
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'no_se_toca');
+    assert.match(r[0]!.motivo!, /más de 10/);
+    assert.equal(ml.cuentas.escrituras, 0);
+  });
+
+  /* ------------------------------------------- «va muy seguido» (429) */
+
+  /** Las primeras `veces` escrituras sobre `id` contestan `rate_limited`. */
+  const conLimite = (id: string, veces: number, alLimitar?: (ml: ReturnType<typeof mercadoLibre>) => void) => {
+    const ml = mercadoLibre(par());
+    const original = ml.deps.escribir;
+    let van = 0;
+    let t = 0;
+    const intentos: string[] = [];
+    ml.deps.ahora = () => t;
+    ml.deps.esperar = async (ms) => void (t += ms);
+    ml.deps.escribir = async (quien, cuerpo) => {
+      intentos.push(quien);
+      if (quien === id && van < veces) {
+        van += 1;
+        alLimitar?.(ml);
+        return { ok: false, motivo: 'rate_limited' };
+      }
+      return original(quien, cuerpo);
+    };
+    return { ml, intentos, reloj: () => t };
+  };
+
+  await caso('límite: si rechaza una vez, espera y reintenta (en cualquiera de las dos)', async () => {
+    for (const id of [T, G]) {
+      const { ml, intentos } = conLimite(id, 1);
+      const r = await cambiarPrecios(ml.deps, subir);
+      assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+      assert.deepEqual(precios(ml), [110000, 110000]);
+      assert.equal(intentos.filter((x) => x === id).length, 2);
+    }
+  });
+
+  await caso('límite: si mientras tanto la de catálogo ya quedó, no se le vuelve a escribir', async () => {
+    const { ml, intentos } = conLimite(G, 9, (m) => void (m.tienda.get(G)!.price = 110000));
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'cambiado', r[0]!.motivo ?? '');
+    assert.deepEqual(intentos, [T, G]);
+  });
+
+  await caso('límite: si insiste, reintenta dos veces, avisa y no se pasa del tiempo', async () => {
+    const { ml, intentos, reloj } = conLimite(T, 9);
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.match(r[0]!.motivo!, /rate_limited/);
+    assert.deepEqual(intentos, [T, T, T]);
+    assert.deepEqual(precios(ml), [104885, 104885]);
+    assert.ok(reloj() <= 25_000, String(reloj()));
+  });
+
+  await caso('límite: si en la espera el precio cambió a otra cosa, no se insiste', async () => {
+    const { ml, intentos } = conLimite(T, 1, (m) => void (m.tienda.get(T)!.price = 99000));
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.match(r[0]!.motivo!, /99000/);
+    assert.deepEqual(intentos, [T]);
+  });
+
+  await caso('límite: con el tiempo ya gastado no espera', async () => {
+    const { ml, intentos } = conLimite(T, 1);
+    let primera = true;
+    ml.deps.ahora = () => (primera ? ((primera = false), 0) : 24_000);
+    const r = await cambiarPrecios(ml.deps, subir);
+    assert.equal(r[0]!.estado, 'fallo');
+    assert.deepEqual(intentos, [T]);
   });
 
   /* ------------------------------------------------------------- la ruta */
