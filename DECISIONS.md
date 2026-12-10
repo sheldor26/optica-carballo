@@ -914,6 +914,19 @@ Consulta de prueba en HTTP 200 (hecho) → primera carga de 90 días sin `errore
 - La API ya confirma las formas de detalle, acciones, impacto, devolución v2, orden y reputación (lectura del 28/11).
 ---
 
+## ADR-031 — Precios ML: la publicación y todas sus de catálogo cambian juntas
+
+**Fecha:** 2026-12-10 · **Estado:** vigente.
+
+**Contexto:** con colores, cada color tiene su publicación de catálogo. El sistema sólo movía una atadura sin colores y mandaba el resto a «cambiar a mano».
+
+**Decisión (pedido de Juan, "que se pueda realizar de forma automática"):** se cambian la tradicional y hasta 10 de catálogo atadas sólo a ella. Se revisan todas antes de escribir; se escriben todas y se comprueban juntas. Si una falla, se avisa cuál y al reintentar se completan las que faltan. El pedido sigue sin poder apuntar a una de catálogo.
+
+**Reemplaza:** la regla del 03/12 de no tocar ataduras múltiples o por colores.
+
+
+---
+
 ## Notas finales
 
 Este archivo NO se modifica casualmente. Cada cambio:
