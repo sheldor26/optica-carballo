@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 👓 Vulk Brocg (receta, redondo unisex): publicado en ML y cargado en la web con 4 colores (2026-12-14)
+**Qué se hizo:** producto NUEVO `vulk-brocg-receta` (seed 231, aplicado): MBLK 125800 `MLA2387251781` (stock 3), SDEMI-SBLK 125806 `MLA2387203297`, PRUSSIAN BLUE 125808 `MLA2387203299`, LAKE GREEN 125807 `MLA2387192081` (stock 2 cada uno), $104.698, publicaciones tradicionales verificadas por API. 9 fotos en `vulk-brocg-receta/`. Label nuevo `azul-gris-oscuro`. Una frase de vuelta en My Crew.
+**Decisiones:** redondo unisex, G-Flex con bisagras metálicas con flex, 48-20-145, alto total 45, ancho 140, 17,5 g (medidas del founder). Title `Vulk Brocg Redondo Unisex | Anteojos Recetados` (46) sin "G-Flex" para no pisar a Rusty Blica. Foto del mismo ancho que la grilla de Vulk: sin override de escala.
+**Problemas:** fotos son las oficiales de Vulk; Prussian Blue y Lake Green sin confirmar contra la unidad real. Falta GTIN. La faceta `/anteojos-de-receta/redondos` no existe (ya hay unos 10 redondos).
+**Próximo paso:** que el founder confirme los colores de las fotos; si no coinciden, rehacerlas con agy como el Banyin.
+
 ### 🕶️ Rusty Blion: publicado en ML y cargado en la web con 3 colores (2026-12-09)
 **Qué se hizo:** producto NUEVO `rusty-blion` (seed 230, aplicado): 128880 gris degradé (`MLA1563835756`, stock 2), 128881 rojo (`MLA2105606736`, stock 1), $92.765,40; 128882 negro mate con verde (`MLA4297827832`, $92.767, stock 3). 7 imágenes.
 **Decisiones:** cuadrado unisex, G-Flex y policarbonato, polarizado, UV400 cat 3, bisagras metálicas flex, 51-19-145, alto 53, ancho 141. Foto del mismo ancho que la grilla, sin override.

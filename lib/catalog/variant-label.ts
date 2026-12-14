@@ -58,6 +58,8 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
   // Vulk The Phone sol (seed 203): dos slugs nuevos de armazón; negro-brillo y marron-brillo ya existen.
   'gris-azulado-transparente': 'Gris azulado transparente',
   'rosa-palido-caramelo': 'Rosa pálido con caramelo',
+  // Vulk Brocg receta PRUSSIAN BLUE (seed 231): un slug nuevo; negro-mate, carey-brillo-patillas-negro-brillo y gris-claro ya existen.
+  'azul-gris-oscuro': 'Azul gris oscuro',
   // Mormaii High 4 receta APE (seed 188): un slug nuevo (frente negro brillo + patillas azul oscuro translúcido).
   'negro-brillo-patillas-azul-oscuro-translucido': 'Negro brillo con patillas azul oscuro translúcido',
   // Rusty Burrout receta (seed 177): dos slugs nuevos.
