@@ -654,7 +654,14 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **En qué cara va el antirreflex** de las no polarizadas (el founder dijo "vienen con antirreflex"): hoy el texto no dice "interno". Bloquea: el detalle del antirreflex en el sitio.
 - [ ] **ML:** SKU en las 4 variaciones, corregir "Grilamid" por G-Flex, medidas (puente 22, patilla 145) y las fotos de medidas con 18/125; reemplazar las 2 descripciones.
 
-## Vulk Activist BIO-40 POL (2026-11-17, kit armado, falta publicar en ML)
+## Vulk Activist BIO-40 POL y BIO-42 (2026-12-15, publicados en ML y cargados a la web, seed 232)
+- [x] Precio, stock, SKU y GTIN de las dos: resueltos (ML: $78.744; 107107 stock 1, GTIN 7791709050337; 107108 stock 3, GTIN 7791709050313).
+- [ ] **Corregir a mano en ML:** la ficha del BIO-40 (`MLA2297459093`) dice material del armazón Grilamid (es todo acetato, confirmado 2026-12-15) y la del BIO-42 (`MLA2297413763`) dice alto de lente 3,8 cm (valen 49-23-140, alto total 46, ancho 143). Bloquea: nada en la web; es para que ML y web digan lo mismo.
+- [ ] **Peso** de las dos (si lo pesás; si no, quedan sin `weight_grams`).
+- [ ] **Transmitancia real de la lente celeste** (% de luz) del BIO-42. Bloquea: cualquier frase sobre uso nocturno.
+- [ ] Guardar la **foto de la factura** (respaldo de "Hecho en Italia", que la web dice una vez) y, si la caja o la patilla traen el origen impreso, sacarle foto.
+
+## Vulk Activist BIO-40 POL (2026-11-17, kit armado, histórico: ya publicado y cargado)
 - [ ] **Precio y stock** del BIO-40 POL. Bloquea: publicar en ML y la carga web.
 - [ ] **GTIN** (caja/etiqueta). Bloquea: el campo GTIN en ML.
 - [x] "Hecho en Italia" (factura del founder) y "biodegradable" (página oficial de Vulk, ACTIVIST): resueltos 2026-11-17. Guardar foto de la factura como respaldo. Pendiente menor: si el estuche/paño de su unidad son reciclados (Vulk dice que sí) para sumarlo a "Qué incluye".
@@ -663,7 +670,7 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **Fotos para placas nuevas del BIO-40:** (1) cenital con celular, luz pareja sobre hoja blanca: anteojo + estuche + franela de tu unidad; (2) macro de la patilla interior (leyenda grabada) y de la bisagra/remache. Bloquea: las placas "Qué incluye" y "Detalle". Si el estuche y el paño son los reciclados de la línea Activist, avisar para sumarlo a "Qué incluye".
 - [ ] **Placas 06 de otros kits Vulk** (Glory Box y probablemente más) dicen "Armazón liviano y cómodo": definir si se reemplazan en ML. Bloquea: nada, pero va contra la regla de no decir "liviano".
 
-## Vulk Activist BIO-42 (2026-11-17, kit armado, falta publicar en ML)
+## Vulk Activist BIO-42 (2026-11-17, histórico: ya publicado y cargado)
 - [ ] **Precio, stock y GTIN** del BIO-42 (SKU 107108). Bloquea: publicar en ML y la carga web.
 - [ ] **Transmitancia real de la lente celeste (% de luz)** en la etiqueta/certificado del fabricante. Bloquea: cualquier frase sobre uso nocturno; hoy la descripción sólo dice "uso diurno".
 - [ ] **Confirmar que van en publicación APARTE del BIO-40** (cat. 1 vs cat. 3). Bloquea: nada, es la recomendación.

@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🕶️ Vulk Activist (sol, wayfarer, BIO-40 y BIO-42): cargado a la web (2026-12-15)
+**Qué se hizo:** el Activist estaba en ML pero nunca se había cargado a la web. Seed 232 aplicado y subido a `main`: producto `vulk-activist`, 2 variantes (`MLA2297459093` BIO-40 POL SKU 107107 stock 1; `MLA2297413763` BIO-42 SKU 107108 stock 3), $78.744, `variation_code` NULL, `lens_category` 3 y 1 por variante, 5 imágenes en `vulk-activist/`, GTIN en cada variante. Escala perfil 1.15 / frente 1.1. Label nuevo `negro-mate-patillas-transparentes`.
+**Decisiones:** todo acetato y medidas 49-23-140, alto total 46, ancho 143 (founder 2026-12-15). Title `Lentes de Sol Vulk Activist Polarizados | Óptica Carballo`. "Biodegradable" sólo del acetato y atribuido a Vulk; "hecho en Italia" una vez en el cuerpo y un callout.
+**Problemas:** ficha de ML del BIO-40 dice Grilamid y la del BIO-42 alto 3,8 cm (corregir a mano); sin peso; transmitancia de la lente celeste pendiente; el meta_title de Vulk Way Back (77 caracteres) compite con este.
+**Próximo paso exacto:** el founder corrige las 2 fichas de ML; después reescribir el title de Way Back y agregar las frases de vuelta desde Way Back y Let Di.
+
 ### 👓 Vulk Brocg (receta, redondo unisex): publicado en ML y cargado en la web con 4 colores (2026-12-14)
 **Qué se hizo:** producto NUEVO `vulk-brocg-receta` (seed 231, aplicado): MBLK 125800 `MLA2387251781` (stock 3), SDEMI-SBLK 125806 `MLA2387203297`, PRUSSIAN BLUE 125808 `MLA2387203299`, LAKE GREEN 125807 `MLA2387192081` (stock 2 cada uno), $104.698, publicaciones tradicionales verificadas por API. 9 fotos en `vulk-brocg-receta/`. Label nuevo `azul-gris-oscuro`. Una frase de vuelta en My Crew.
 **Decisiones:** redondo unisex, G-Flex con bisagras metálicas con flex, 48-20-145, alto total 45, ancho 140, 17,5 g (medidas del founder). Title `Vulk Brocg Redondo Unisex | Anteojos Recetados` (46) sin "G-Flex" para no pisar a Rusty Blica. Foto del mismo ancho que la grilla de Vulk: sin override de escala.

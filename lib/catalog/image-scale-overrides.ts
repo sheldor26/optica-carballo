@@ -575,6 +575,12 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'vulk-way-back/Way back- green pearl g.grey f galeria.jpg': 1.0,
   'vulk-way-back/WAY BACK MBLK S10 POL P galeria.jpg': 1.15,
   'vulk-way-back/WAY BACK MBLK S10 POL. F galeria.jpg': 1.0,
+  // Vulk Activist (seed 232): fotos 2000x1333 de la carpeta web/ del generador; en la grilla de Vulk
+  // el perfil se veía ~20 % más chico que Day Light / Anima (regla 15). Provisional hasta verificar el grid.
+  'vulk-activist/perfil-bio40.jpg': 1.15,
+  'vulk-activist/frente-bio40.jpg': 1.1,
+  'vulk-activist/perfil-bio42.jpg': 1.15,
+  'vulk-activist/frente-bio42.jpg': 1.1,
 
   // Vulk Deserve — cuadrado grande G-Flex. Perfil 1.15 / frente 1.0 (default,
   // mismo patrón que Reporter/Vorez). ⚠️ baseline SIN verificación visual: las
