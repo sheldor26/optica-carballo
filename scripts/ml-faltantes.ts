@@ -153,14 +153,25 @@ async function main(): Promise<void> {
   const ids = await todosLosIds(externalUserId, token, estados);
   console.log(`  ${ids.length} publicaciones`);
 
-  // multiget de a 20, que es el tope del endpoint
+  // ML dio de baja el multiget (`/items?ids=`) para esta cuenta: responde 403
+  // ResourceDeprecated (verificado 2026-12-15). Se pide una publicación por vez,
+  // con 8 pedidos en paralelo.
   const items: Item[] = [];
-  for (let i = 0; i < ids.length; i += 20) {
-    const lote = ids.slice(i, i + 20).join(',');
-    const r = await get<Array<{ code: number; body: Item }>>(`/items?ids=${lote}`, token);
-    for (const x of r) if (x.code === 200) items.push(x.body);
-    process.stdout.write(`\r  detalle: ${items.length}/${ids.length}`);
+  const CONCURRENCIA = 8;
+  let siguiente = 0;
+  async function trabajador(): Promise<void> {
+    for (;;) {
+      const i = siguiente++;
+      if (i >= ids.length) return;
+      try {
+        items.push(await get<Item>(`/items/${ids[i]}`, token));
+      } catch {
+        // una publicación que no se puede leer no frena el cruce
+      }
+      process.stdout.write(`\r  detalle: ${items.length}/${ids.length}`);
+    }
   }
+  await Promise.all(Array.from({ length: CONCURRENCIA }, trabajador));
   console.log('');
 
   const enCategoria = items.filter((it) => {

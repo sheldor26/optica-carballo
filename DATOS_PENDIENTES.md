@@ -654,6 +654,13 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **En qué cara va el antirreflex** de las no polarizadas (el founder dijo "vienen con antirreflex"): hoy el texto no dice "interno". Bloquea: el detalle del antirreflex en el sitio.
 - [ ] **ML:** SKU en las 4 variaciones, corregir "Grilamid" por G-Flex, medidas (puente 22, patilla 145) y las fotos de medidas con 18/125; reemplazar las 2 descripciones.
 
+## Vulk Cratur y Vulk Banyin (receta, 2026-12-15, cargados a la web, seeds 233 y 234)
+- [ ] **Banyin, color GOLDENROD (SKU 113012, `MLA2014898440`, pausada, stock 0, $84.932):** falta una foto buena de perfil y de frente, y confirmar el color real (ML dice naranja translúcido; la placa de Vulk lo muestra marrón verdoso translúcido con patillas marrón claro). Vulk no lo lista en su web y las fotos de ML miden 500 px. Bloquea sumar el 5º color; se agrega en un seed aparte.
+- [ ] **ML, GTIN:** el de las publicaciones del Banyin está repetido (7790394234664 en 3 publicaciones, más un 7894561230081) y el de la MBLK del Cratur dice "00113120". No se cargó ninguno a la web; hace falta el código de barras real de cada caja.
+- [ ] **ML, fichas del Cratur:** forma "Rectangular" → "Cuadrada", y SKU en 3 variaciones que no lo tienen. Fotos y descripción del Cratur (texto en `marketing/placas-ml/PUBLICACION-vulk-cratur.md`).
+- [ ] **Banyin, ML:** subir el kit `SUBIR-vulk-banyin-sblue-sblk` a `MLA2014741578`. El link que pasaste para S.BLUE (`MLA1730679507`) es de catálogo/otro vendedor y no se usa.
+- [ ] **Cratur, foto de CRY:** es una recreación hecha con Gemini/AGY a partir de fotos de un revendedor (las de Vulk no corresponden). Confirmar que coincide con tu unidad real.
+
 ## Vulk Activist BIO-40 POL y BIO-42 (2026-12-15, publicados en ML y cargados a la web, seed 232)
 - [x] Precio, stock, SKU y GTIN de las dos: resueltos (ML: $78.744; 107107 stock 1, GTIN 7791709050337; 107108 stock 3, GTIN 7791709050313).
 - [ ] **Corregir a mano en ML:** la ficha del BIO-40 (`MLA2297459093`) dice material del armazón Grilamid (es todo acetato, confirmado 2026-12-15) y la del BIO-42 (`MLA2297413763`) dice alto de lente 3,8 cm (valen 49-23-140, alto total 46, ancho 143). Bloquea: nada en la web; es para que ML y web digan lo mismo.

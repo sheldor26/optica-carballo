@@ -33,7 +33,12 @@ type ProductRow = {
   name: string;
   brand: { slug: string; name: string; is_active: boolean };
   category: { slug: string; is_active: boolean };
-  variants: Array<{ price_cents: number; stock_qty: number; is_active: boolean }>;
+  variants: Array<{
+    price_cents: number;
+    stock_qty: number;
+    is_active: boolean;
+    attributes: { model_code?: string } | null;
+  }>;
   images: Array<{ storage_path: string; is_primary: boolean; sort_order: number }>;
 };
 
@@ -43,8 +48,9 @@ type BrandRow = {
 };
 
 /**
- * Search global: matchea productos y marcas por nombre (case-insensitive,
- * substring). Acepta texto vacío → devuelve vacío.
+ * Search global: matchea productos por nombre, marca y código de modelo de
+ * variante, palabra por palabra (case-insensitive, substring), y marcas por
+ * nombre. Acepta texto vacío → devuelve vacío.
  *
  * Solo trae productos/marcas ACTIVAS. Sin fuzzy matching (iter 1) —
  * usa `ilike` con `%query%` que es suficiente para catálogo chico.
@@ -67,23 +73,30 @@ export async function searchCatalog(query: string): Promise<SearchResults> {
   const supabase = createStaticClient();
   const pattern = `%${q.replace(/[%_]/g, '\\$&')}%`;
 
-  const [productsRes, brandsRes] = await Promise.all([
+  // Se busca por PALABRAS (todas tienen que aparecer) y no por la frase entera:
+  // "activist bio", "bio activist" y "activis bio" encuentran el mismo producto.
+  // Cada palabra puede estar en el nombre, la marca o el código de modelo de
+  // alguna variante (BIO-40, K12, 5280). Sin esto "BIO" solo no encontraba nada.
+  const tokens = q
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.replace(/[,()"\\*%_]/g, ''))
+    .filter(Boolean)
+    .slice(0, 6);
+
+  if (tokens.length === 0) return { products: [], brands: [] };
+
+  // Etapa 1 (liviana): ids de productos cuyas variantes tienen un código de
+  // modelo que matchea, y marcas. Etapa 2 (liviana): candidatos por nombre o por
+  // esos ids, sin imágenes. Etapa 3: el detalle completo (imágenes, precios)
+  // SOLO de los que se muestran. Así no se traen fotos de 60 productos por tecleo.
+  const [byCodeRes, brandsRes] = await Promise.all([
     supabase
-      .from('products')
-      .select(
-        `
-          slug,
-          name,
-          brand:brands!inner(slug, name, is_active),
-          category:categories!inner(slug, is_active),
-          variants:product_variants(price_cents, stock_qty, is_active),
-          images:product_images(storage_path, is_primary, sort_order)
-        `,
-      )
+      .from('product_variants')
+      .select('product_id')
       .eq('is_active', true)
-      .ilike('name', pattern)
-      .limit(PRODUCT_LIMIT)
-      .returns<ProductRow[]>(),
+      .or(tokens.map((t) => `attributes->>model_code.ilike.%${t}%`).join(','))
+      .limit(40),
     supabase
       .from('brands')
       .select('slug, name')
@@ -93,7 +106,84 @@ export async function searchCatalog(query: string): Promise<SearchResults> {
       .returns<BrandRow[]>(),
   ]);
 
-  const products: SearchProductResult[] = (productsRes.data ?? [])
+  const codeProductIds = Array.from(
+    new Set((byCodeRes.data ?? []).map((v) => v.product_id as string)),
+  );
+  const orFilter = [
+    ...tokens.map((t) => `name.ilike.%${t}%`),
+    ...(codeProductIds.length > 0 ? [`id.in.(${codeProductIds.join(',')})`] : []),
+  ].join(',');
+
+  type LightRow = {
+    id: string;
+    name: string;
+    brand: { name: string; is_active: boolean };
+    category: { is_active: boolean };
+    variants: Array<{ attributes: { model_code?: string } | null }>;
+  };
+  const lightRes = await supabase
+    .from('products')
+    .select(
+      'id, name, brand:brands!inner(name, is_active), category:categories!inner(is_active), variants:product_variants(attributes)',
+    )
+    .eq('is_active', true)
+    .or(orFilter)
+    .limit(80)
+    .returns<LightRow[]>();
+
+  const topIds = (lightRes.data ?? [])
+    .filter((p) => p.brand.is_active && p.category.is_active)
+    .map((p) => {
+      const haystack = [
+        p.name,
+        p.brand.name,
+        ...p.variants.map((v) => v.attributes?.model_code ?? ''),
+      ]
+        .join(' ')
+        .toLowerCase();
+      const matchesAll = tokens.every((t) => haystack.includes(t));
+      const nameHasAll = tokens.every((t) => p.name.toLowerCase().includes(t));
+      // Palabras que arrancan una palabra del nombre/código ("bio" en BIO-40,
+      // no en "Vesubio"): esas van primero.
+      const wordStarts = tokens.filter((t) =>
+        new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(haystack),
+      ).length;
+      return { id: p.id, matchesAll, nameHasAll, wordStarts };
+    })
+    .filter((r) => r.matchesAll)
+    .sort(
+      (a, b) =>
+        b.wordStarts - a.wordStarts ||
+        Number(b.nameHasAll) - Number(a.nameHasAll),
+    )
+    .slice(0, PRODUCT_LIMIT)
+    .map((r) => r.id);
+
+  const fullRes =
+    topIds.length > 0
+      ? await supabase
+          .from('products')
+          .select(
+            `
+          id,
+          slug,
+          name,
+          brand:brands!inner(slug, name, is_active),
+          category:categories!inner(slug, is_active),
+          variants:product_variants(price_cents, stock_qty, is_active, attributes),
+          images:product_images(storage_path, is_primary, sort_order)
+        `,
+          )
+          .in('id', topIds)
+          .returns<Array<ProductRow & { id: string }>>()
+      : { data: [] as Array<ProductRow & { id: string }> };
+
+  // Se respeta el orden de relevancia calculado arriba.
+  const rows = (fullRes.data ?? []).sort(
+    (a, b) => topIds.indexOf(a.id) - topIds.indexOf(b.id),
+  );
+
+  const products: SearchProductResult[] = rows
     .filter((p) => p.brand.is_active && p.category.is_active)
     .map((p) => {
       const inStock = p.variants.filter((v) => v.is_active && v.stock_qty > 0);

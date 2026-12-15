@@ -62,6 +62,13 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
   'azul-gris-oscuro': 'Azul gris oscuro',
   // Vulk Activist BIO-42 (seed 232): un slug nuevo de armazón; negro-brillo-patillas-interior-transparente y los lentes gris-oscuro y celeste ya existen.
   'negro-mate-patillas-transparentes': 'Negro mate con patillas transparentes',
+  // Vulk Cratur receta (seed 233): el color incluye las patillas de acero.
+  'negro-mate-patillas-gris-oscuro-mate': 'Negro mate con patillas gris oscuro mate',
+  'azul-mate-patillas-gris-oscuro-mate': 'Azul mate con patillas gris oscuro mate',
+  'celeste-claro-transparente-patillas-dorado-mate': 'Celeste claro transparente con patillas dorado mate',
+  'cristal-patillas-dorado-claro': 'Cristal transparente con patillas dorado claro',
+  // Vulk Banyin receta (seed 234). `azul-gris-oscuro` (Brocg) es otro color: sólido y sin patillas.
+  'azul-gris-oscuro-translucido-patillas-negro-brillo': 'Azul gris oscuro translúcido con patillas negro brillo',
   // Mormaii High 4 receta APE (seed 188): un slug nuevo (frente negro brillo + patillas azul oscuro translúcido).
   'negro-brillo-patillas-azul-oscuro-translucido': 'Negro brillo con patillas azul oscuro translúcido',
   // Rusty Burrout receta (seed 177): dos slugs nuevos.
