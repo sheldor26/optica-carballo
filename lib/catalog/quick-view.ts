@@ -1,13 +1,17 @@
 'use server';
 
 import { createStaticClient } from '@/lib/supabase/static';
+import { describeVariant } from '@/lib/catalog/variant-label';
+import { isPolarizedVariant } from '@/lib/catalog/polarized';
 
 export type QuickViewVariant = {
   id: string;
   sku: string;
   priceCents: number;
   stockQty: number;
-  colorFrame: string | null;
+  /** Nombre legible del color, el mismo que muestra la ficha. */
+  label: string;
+  polarized: boolean;
   /** Imagen primary específica de esta variante. Si la variante no tiene
    * imágenes propias, cae al global del producto. */
   primaryImagePath: string | null;
@@ -111,12 +115,8 @@ export async function getProductQuickViewAction(
         sku: v.sku,
         priceCents: v.price_cents,
         stockQty: v.stock_qty,
-        // `frame_color`, no `color_frame`: la clave invertida no la escribe
-        // ningún seed y dejaba el Quick View sin color de armazón.
-        colorFrame:
-          typeof v.attributes?.frame_color === 'string'
-            ? v.attributes.frame_color
-            : null,
+        label: describeVariant(v.attributes),
+        polarized: isPolarizedVariant(v.attributes),
         primaryImagePath: variantImages[0]?.storage_path ?? globalPrimary,
       };
     });

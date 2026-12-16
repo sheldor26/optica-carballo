@@ -1,4 +1,7 @@
-import type { FilteredCatalogCard } from '@/lib/catalog/queries';
+import type {
+  FilteredCatalogCard,
+  ProductCardSource,
+} from '@/lib/catalog/queries';
 
 type AttributesJson = Record<string, unknown>;
 
@@ -60,4 +63,21 @@ export function toPolarizedCatalog(
     });
   }
   return out;
+}
+
+/**
+ * Misma regla que `toPolarizedCatalog`, para las páginas de marca, que todavía
+ * trabajan con el resultado crudo de la query: deja sólo las variantes activas
+ * polarizadas y descarta el producto si no queda ninguna. `toProductCardData`
+ * saca precio, stock y foto de ese subconjunto.
+ */
+export function toPolarizedSources(
+  products: ProductCardSource[],
+): ProductCardSource[] {
+  return products.flatMap((p) => {
+    const variants = p.variants.filter(
+      (v) => v.is_active && isPolarizedVariant(v.attributes),
+    );
+    return variants.length > 0 ? [{ ...p, variants }] : [];
+  });
 }

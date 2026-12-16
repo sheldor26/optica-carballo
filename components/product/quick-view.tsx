@@ -22,6 +22,9 @@ import type { QuickViewData } from '@/lib/catalog/quick-view';
 type Props = {
   slug: string;
   href: string;
+  /** Color que está mostrando la card: el modal abre en ese. Sin él, abre en
+   * el primero con stock. */
+  initialVariantId?: string | null;
   className?: string;
 };
 
@@ -36,7 +39,12 @@ type Props = {
  * abre modal. El fetch ocurre solo la primera vez (data se cachea
  * en state local de la card mientras está montada).
  */
-export function QuickView({ slug, href, className }: Props) {
+export function QuickView({
+  slug,
+  href,
+  initialVariantId,
+  className,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<QuickViewData | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -92,13 +100,22 @@ export function QuickView({ slug, href, className }: Props) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl">
-          {data ? (
-            <QuickViewBody data={data} href={href} onClose={() => setOpen(false)} />
-          ) : (
-            <div className="p-10 text-center">
-              <p className="text-muted-foreground text-sm">Cargando…</p>
-            </div>
-          )}
+          {/* El scroll va acá y no en DialogContent para que la X quede fija.
+              Sin esto, en celular no se llegaba a "Ver detalles". */}
+          <div className="max-h-[90vh] overflow-y-auto overscroll-contain">
+            {data ? (
+              <QuickViewBody
+                data={data}
+                href={href}
+                initialVariantId={initialVariantId}
+                onClose={() => setOpen(false)}
+              />
+            ) : (
+              <div className="p-10 text-center">
+                <p className="text-muted-foreground text-sm">Cargando…</p>
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </>
@@ -108,14 +125,21 @@ export function QuickView({ slug, href, className }: Props) {
 function QuickViewBody({
   data,
   href,
+  initialVariantId,
   onClose,
 }: {
   data: QuickViewData;
   href: string;
+  initialVariantId?: string | null;
   onClose: () => void;
 }) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-    data.variants.find((v) => v.stockQty > 0)?.id ?? data.variants[0]?.id ?? null,
+    () =>
+      (
+        data.variants.find((v) => v.id === initialVariantId) ??
+        data.variants.find((v) => v.stockQty > 0) ??
+        data.variants[0]
+      )?.id ?? null,
   );
 
   const selected = data.variants.find((v) => v.id === selectedVariantId);
@@ -197,8 +221,9 @@ function QuickViewBody({
                       isOut && 'opacity-50',
                     )}
                   >
-                    {v.colorFrame ?? v.sku}
-                    {isOut && <span className="ml-1">·sin stock</span>}
+                    {v.label}
+                    {v.polarized && <span> · Polarizado</span>}
+                    {isOut && <span className="ml-1">· sin stock</span>}
                   </button>
                 );
               })}

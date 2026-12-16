@@ -24,7 +24,7 @@ export type BrandFilter = {
   filter:
     | { type: 'frame_shape'; value: string }
     | { type: 'frame_material'; value: string }
-    | { type: 'lens_treatment_includes'; value: string };
+    | { type: 'polarized' };
   /** Descripción del filtro para meta description / intro. */
   metaPhrase: string;
 };
@@ -34,7 +34,7 @@ export const BRAND_FILTERS: BrandFilter[] = [
     urlSlug: 'polarizados',
     label: 'Polarizados',
     categories: ['sol'],
-    filter: { type: 'lens_treatment_includes', value: 'polarized' },
+    filter: { type: 'polarized' },
     metaPhrase: 'con lente polarizado',
   },
   {

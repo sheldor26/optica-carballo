@@ -7,6 +7,10 @@ import { hasAvailableStock } from '@/lib/catalog/availability';
 import { getImageScale } from '@/lib/catalog/image-scale-overrides';
 import { deriveSizeFit } from '@/lib/catalog/size-fit';
 import { buildCardVariants } from '@/lib/catalog/to-product-card-data';
+import {
+  toPolarizedCatalog,
+  toPolarizedSources,
+} from '@/lib/catalog/polarized';
 import type { ProductCardVariant } from '@/components/product/product-card';
 
 // ============================================================================
@@ -247,8 +251,11 @@ export async function fetchBrandPageByGender(args: {
  *
  * Filtra según `BrandFilter.filter.type`:
  * - `frame_shape`: igualdad exacta sobre `attributes->>frame_shape`.
- * - `lens_treatment_includes`: contains sobre `attributes->lens_treatment`
- *   (jsonb array) usando `cs` (contains).
+ * - `polarized`: mismo criterio que `/anteojos-de-sol/polarizados` — entra el
+ *   producto con al menos una variante activa polarizada (`isPolarizedVariant`),
+ *   y sólo viajan esas variantes (precio, stock y foto salen de ellas). No se
+ *   mira `lens_treatment` a nivel producto: los modelos con colores mixtos
+ *   sólo declaran `uv400` ahí.
  *
  * Devuelve `null` si la marca no existe o no está activa. Empty array si
  * existe pero no tiene productos del filtro.
@@ -259,7 +266,7 @@ export async function fetchBrandPageByFilter(args: {
   filter:
     | { type: 'frame_shape'; value: string }
     | { type: 'frame_material'; value: string }
-    | { type: 'lens_treatment_includes'; value: string };
+    | { type: 'polarized' };
 }): Promise<{ brand: BrandPageData; products: ProductCardSource[] } | null> {
   const supabase = createStaticClient();
 
@@ -297,15 +304,6 @@ export async function fetchBrandPageByFilter(args: {
     query = query.eq('attributes->>frame_shape', args.filter.value);
   } else if (args.filter.type === 'frame_material') {
     query = query.eq('attributes->>frame_material', args.filter.value);
-  } else {
-    // jsonb containment: el valor debe ir como JSON (`["polarized"]`), NO como
-    // array JS — `.contains(col, ['polarized'])` lo serializa como literal de
-    // array PG `{polarized}` → error 22P02 "invalid input syntax for type json"
-    // → la query falla y devuelve [] (página de polarizados vacía, bug 2026-06-02).
-    query = query.contains(
-      'attributes->lens_treatment',
-      JSON.stringify([args.filter.value]),
-    );
   }
 
   const { data: products } = await query
@@ -313,7 +311,12 @@ export async function fetchBrandPageByFilter(args: {
     .order('name', { ascending: true })
     .returns<ProductCardSource[]>();
 
-  return { brand, products: products ?? [] };
+  const rows = products ?? [];
+  return {
+    brand,
+    products:
+      args.filter.type === 'polarized' ? toPolarizedSources(rows) : rows,
+  };
 }
 
 /**
@@ -1256,7 +1259,7 @@ export async function fetchCategoryByFilter(args: {
   filter:
     | { type: 'frame_shape'; value: string }
     | { type: 'frame_material'; value: string }
-    | { type: 'lens_treatment_includes'; value: string };
+    | { type: 'polarized' };
 }): Promise<FilteredCatalogCard[]> {
   const supabase = createStaticClient();
 
@@ -1281,21 +1284,12 @@ export async function fetchCategoryByFilter(args: {
     query = query.eq('attributes->>frame_shape', args.filter.value);
   } else if (args.filter.type === 'frame_material') {
     query = query.eq('attributes->>frame_material', args.filter.value);
-  } else {
-    // jsonb containment: el valor debe ir como JSON (`["polarized"]`), NO como
-    // array JS — `.contains(col, ['polarized'])` lo serializa como literal de
-    // array PG `{polarized}` → error 22P02 "invalid input syntax for type json"
-    // → la query falla y devuelve [] (página de polarizados vacía, bug 2026-06-02).
-    query = query.contains(
-      'attributes->lens_treatment',
-      JSON.stringify([args.filter.value]),
-    );
   }
 
   const { data } = await query.returns<FilteredCatalogRow[]>();
   if (!data) return [];
 
-  return data
+  const cards = data
     .filter((row) => row.brand.is_active && row.category.is_active)
     .map((row) => {
       const inStock = row.variants.filter((v) => v.is_active && v.stock_qty > 0);
@@ -1323,6 +1317,8 @@ export async function fetchCategoryByFilter(args: {
         variants: buildCardVariants(row.variants, row.images),
       };
     });
+
+  return args.filter.type === 'polarized' ? toPolarizedCatalog(cards) : cards;
 }
 
 /**

@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-16 — Comparar dos páginas de catálogo por los links que renderizan, no sólo por la base
+
+**Qué funcionó:** para unificar `/marca/polarizados` con `/polarizados` se sacaron los slugs del HTML de ambas antes y después y se diffearon, más un control de que ninguna ruta de foto de variantes no polarizadas apareciera en la página. **Ojo:** las tarjetas linkean con `?v=<sku>`; una regex que exija comilla después del slug cuenta de menos (dio 5 Rusty en vez de 42). En un worktree nuevo alcanzó con `pnpm install --frozen-lockfile`, enlazar `.env.local` y levantar el preview en otro puerto si el 3000 está ocupado.
+
 ## 2026-12-07 — Logo chico legible en un recolor: una sola pasada desde el original y la macro del logo como imagen aparte
 
 **Qué funcionó:** tras dos vueltas retocando sobre la salida anterior (la chapita terminó en "CUSTY"), se volvió a la foto original del marrón y se mandó todo junto en un chat nuevo: foto real (color), primer plano ampliado de la chapita (texto) y foto a editar, con el texto deletreado "R U S T Y" y el modelo "Análisis más profundo" de la app. Salió legible a la primera. No encadenar ediciones: corregir el pedido y volver a partir del original.

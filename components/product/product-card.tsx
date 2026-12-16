@@ -122,10 +122,13 @@ export function ProductCard({
   const hasVariantThumbnails =
     variants.length >= 1 && variants.some((v) => v.primaryImagePath !== null);
 
-  // Estado: variante actualmente mostrada. Default: la primera del array
-  // (que es la que matchea con primary/secondaryImagePath del data).
+  // Estado: variante actualmente mostrada. Default: la primera con stock (mismo
+  // criterio que `toProductCardData`), para que un color agotado no
+  // haga ver "Sin stock" todo el modelo. Si no hay ninguna, la primera.
+  const defaultVariantId =
+    (variants.find((v) => v.inStock) ?? variants[0])?.id ?? null;
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-    variants[0]?.id ?? null,
+    defaultVariantId,
   );
 
   // Imágenes a mostrar: si hay variante seleccionada, usar sus imágenes.
@@ -230,7 +233,11 @@ export function ProductCard({
         }}
         variant="card"
       />
-      <QuickView slug={product.slug} href={href} />
+      <QuickView
+        slug={product.slug}
+        href={href}
+        initialVariantId={selectedVariantId}
+      />
       {product.sizeFit && (
         <div className="pointer-events-none absolute left-2 top-2 z-10">
           <SizeFitBadge sizeFit={product.sizeFit} size="sm" />
@@ -355,6 +362,7 @@ export function ProductCard({
       {hasVariantThumbnails && (
         <VariantThumbnails
           variants={variants}
+          defaultVariantId={defaultVariantId}
           selectedVariantId={selectedVariantId}
           onSelect={setSelectedVariantId}
           productHref={product.href}
@@ -379,17 +387,28 @@ export function ProductCard({
  */
 function VariantThumbnails({
   variants,
+  defaultVariantId,
   selectedVariantId,
   onSelect,
   productHref,
 }: {
   variants: ProductCardVariant[];
+  /** Variante con la que arranca el card: su thumb nunca queda tras el "+N". */
+  defaultVariantId: string | null;
   selectedVariantId: string | null;
   onSelect: (id: string) => void;
   /** href base del producto (sin query) para construir el deep-link `?v=`. */
   productHref: string;
 }) {
-  const visible = variants.slice(0, MAX_VISIBLE_THUMBS);
+  // Con overflow, mobile muestra sólo 2 thumbs: si la variante default quedó
+  // más atrás, pasa al segundo lugar. Se calcula sobre la default (no sobre la
+  // elegida) para que los thumbs no se muevan al pasar el mouse.
+  const defaultIdx = variants.findIndex((v) => v.id === defaultVariantId);
+  const ordered = [...variants];
+  if (variants.length > 3 && defaultIdx >= 2) {
+    ordered.splice(1, 0, ...ordered.splice(defaultIdx, 1));
+  }
+  const visible = ordered.slice(0, MAX_VISIBLE_THUMBS);
   const hiddenCount = variants.length - visible.length;
   // Mobile UX (founder feedback): si hay >3 variantes, mostrar SOLO 2 thumbs
   // + 1 cuadrito "+N" como 3er ítem. Total siempre = 3 cuadritos.

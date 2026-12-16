@@ -1,5 +1,13 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-16 — La vista rápida cortaba "Ver detalles" en celular
+
+**Qué pasó:** en modelos con varios colores, el modal de vista rápida dejaba los botones de color y "Ver detalles" fuera de la pantalla, sin scroll. Apareció al probar en celular con el Reef 128 Yin (8 colores), antes de publicar los nombres largos; ya pasaba con los códigos cortos.
+
+**Causa raíz:** `DialogContent` trae `max-h-[90vh]` con `overflow-hidden`; todo lo que no entra se corta. La vista rápida no agregaba scroll y no se había probado en celular con un producto largo.
+
+**Regla preventiva:** todo modal con contenido variable lleva su propio contenedor con `overflow-y-auto` (dentro de `DialogContent`, para que la X quede fija) y se prueba en 375×812 con el producto de más variantes.
+
 ## 2026-12-16 — Apliqué el seed 237 a la base antes de guardarlo como archivo
 **Qué pasó:** pasé el SQL directo a `execute_sql` y recién al listar los docs vi que `supabase/seeds/237_vulk_saints_receta.sql` no existía.
 **Causa raíz:** quise evitar escribir dos veces el mismo SQL.
