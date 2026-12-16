@@ -654,6 +654,10 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **En qué cara va el antirreflex** de las no polarizadas (el founder dijo "vienen con antirreflex"): hoy el texto no dice "interno". Bloquea: el detalle del antirreflex en el sitio.
 - [ ] **ML:** SKU en las 4 variaciones, corregir "Grilamid" por G-Flex, medidas (puente 22, patilla 145) y las fotos de medidas con 18/125; reemplazar las 2 descripciones.
 
+## Vulk While (receta, 2026-12-16, cargado a la web, seed 235)
+- [ ] **Color de C3 y C5:** las fotos (web y ML) muestran el C3 grafito y el C5 oro rosado; vos los llamás marrón mate y dorado. Comparar con la unidad; si no coinciden, rehacer las fotos en los dos lados.
+- [ ] **GTIN** de los 3 colores (ML no tiene) y confirmar que incluye franela.
+
 ## Vulk Cratur y Vulk Banyin (receta, 2026-12-15, cargados a la web, seeds 233 y 234)
 - [ ] **Banyin, color GOLDENROD (SKU 113012, `MLA2014898440`, pausada, stock 0, $84.932):** falta una foto buena de perfil y de frente, y confirmar el color real (ML dice naranja translúcido; la placa de Vulk lo muestra marrón verdoso translúcido con patillas marrón claro). Vulk no lo lista en su web y las fotos de ML miden 500 px. Bloquea sumar el 5º color; se agrega en un seed aparte.
 - [ ] **ML, GTIN:** el de las publicaciones del Banyin está repetido (7790394234664 en 3 publicaciones, más un 7894561230081) y el de la MBLK del Cratur dice "00113120". No se cargó ninguno a la web; hace falta el código de barras real de cada caja.

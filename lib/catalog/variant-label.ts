@@ -62,6 +62,9 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
   'azul-gris-oscuro': 'Azul gris oscuro',
   // Vulk Activist BIO-42 (seed 232): un slug nuevo de armazón; negro-brillo-patillas-interior-transparente y los lentes gris-oscuro y celeste ya existen.
   'negro-mate-patillas-transparentes': 'Negro mate con patillas transparentes',
+  // Vulk While receta (seed 235). Terminales iguales en los 3 colores: no van en el slug.
+  'bordeaux-mate': 'Bordeaux mate',
+  'marron-mate': 'Marrón mate',
   // Vulk Cratur receta (seed 233): el color incluye las patillas de acero.
   'negro-mate-patillas-gris-oscuro-mate': 'Negro mate con patillas gris oscuro mate',
   'azul-mate-patillas-gris-oscuro-mate': 'Azul mate con patillas gris oscuro mate',
