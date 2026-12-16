@@ -654,6 +654,11 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **En qué cara va el antirreflex** de las no polarizadas (el founder dijo "vienen con antirreflex"): hoy el texto no dice "interno". Bloquea: el detalle del antirreflex en el sitio.
 - [ ] **ML:** SKU en las 4 variaciones, corregir "Grilamid" por G-Flex, medidas (puente 22, patilla 145) y las fotos de medidas con 18/125; reemplazar las 2 descripciones.
 
+## Vulk Saints receta (2026-12-16, seed 237)
+- [ ] **669K/BLK (123134):** dijiste patillas negras; en las fotos de Vulk se ven azul marino. En la web quedó "Gris claro transparente" (patillas "oscuras"). Confirmar con la unidad.
+- [ ] **123131:** publicar en ML y pasar el link para sumarlo a la web.
+- [ ] **GTIN del 123130:** en ML figura `99123130`, que parece inventado. Revisar en la etiqueta.
+
 ## Vulk While (receta, 2026-12-16, cargado a la web, seed 235)
 - [ ] **Color de C3 y C5:** las fotos (web y ML) muestran el C3 grafito y el C5 oro rosado; vos los llamás marrón mate y dorado. Comparar con la unidad; si no coinciden, rehacer las fotos en los dos lados.
 - [ ] **GTIN** de los 3 colores (ML no tiene) y confirmar que incluye franela.

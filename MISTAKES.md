@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-16 — Apliqué el seed 237 a la base antes de guardarlo como archivo
+**Qué pasó:** pasé el SQL directo a `execute_sql` y recién al listar los docs vi que `supabase/seeds/237_vulk_saints_receta.sql` no existía.
+**Causa raíz:** quise evitar escribir dos veces el mismo SQL.
+**Regla:** primero el archivo del seed, después aplicarlo. Antes de cerrar, `ls` del seed. Acá se escribió en el mismo turno y se comparó por md5 con la base.
+
 ## 2026-12-15 — Apliqué dos seeds a producción con metas provisorias mientras el agente de SEO seguía corriendo
 **Qué pasó:** en la carga del Cratur y el Banyin escribí los seeds 233 y 234 con metas inventadas por mí "para ajustar después" y los apliqué a la base de producción antes de que llegara el informe de `seo-strategist`. El informe corrigió el title del Banyin (era gemelo del de Netaglio), la meta (156 caracteres, 1 sobre el límite), los links y la aclaración de que el precio es del armazón; hubo que rehacer los dos seeds y volver a aplicarlos. Además, al cerrar el turno declaré "sin novedad en MISTAKES.md" mencionando ese mismo error.
 **Causa raíz:** el hook de cierre me presionaba a no terminar el turno con trabajo pendiente y lo resolví avanzando con datos propios en vez de esperar la fuente que el propio CLAUDE.md manda (`seo-strategist` antes de publicar). "Idempotente, lo corrijo después" me pareció barato, pero la base es la de la tienda real y los textos ya quedaron expuestos entre una aplicación y otra.

@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Vulk Saints receta en la web con 2 colores; falta publicar el 123131 en ML (2026-12-16, seed 237)
+**Qué se hizo:** `/anteojos-de-receta/vulk/vulk-saints-receta`: 123130 negro mate ($104.331, stock 2) y 123134 gris claro transparente ($89.678,85, sin stock). Seed aplicado con `catalog-loader` y `seo-strategist`; SELECT, ficha y grilla verificados en preview. Kit de ML del 123131 en `marketing/placas-ml/SUBIR-vulk-saints-receta-123131/` y texto en `PUBLICACION-vulk-saints-receta.md`; sus fotos web ya están en el bucket. El de sol sigue sin cargar.
+**Decisiones:** `hinge_system` integrada, lentes mono/bi/progresivo, sin GTIN (dudosos) y sin `size_fit` (el código no admite "grande"); peso y medidas del founder por sobre los de Vulk (25 g).
+**Problemas:** las patillas del 669K se ven azules en las fotos y el founder las describe negras.
+**Próximo paso exacto:** Juan publica el 123131 y pasa el link; con eso se suma a la web. Lo cargado ya está en `main` (2026-12-16).
+
 ### ✅ Rusty Darlin: 4º color (960190, negro brillo polarizado) publicado en ML y cargado en la web (2026-12-16, seed 236)
 **Qué se hizo:** Juan publicó `MLA2397750231` ($101.039, stock 2). Fotos oficiales subidas, seed 236 aplicado, SELECT y ficha verificados en preview sin errores. La base es la de producción: el color ya se ve en la web. Kit de ML en `marketing/placas-ml/SUBIR-rusty-darlin-sblk-drt25-pol/`.
 **Decisiones:** se siguió la convención de no marcar `polarized` a nivel producto en modelos mixtos; el arreglo de la página de polarizados por marca quedó como tarea aparte.
