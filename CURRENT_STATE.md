@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Rusty Darlin: 4º color (960190, negro brillo polarizado) publicado en ML y cargado en la web (2026-12-16, seed 236)
+**Qué se hizo:** Juan publicó `MLA2397750231` ($101.039, stock 2). Fotos oficiales subidas, seed 236 aplicado, SELECT y ficha verificados en preview sin errores. La base es la de producción: el color ya se ve en la web. Kit de ML en `marketing/placas-ml/SUBIR-rusty-darlin-sblk-drt25-pol/`.
+**Decisiones:** se siguió la convención de no marcar `polarized` a nivel producto en modelos mixtos; el arreglo de la página de polarizados por marca quedó como tarea aparte.
+**Problemas:** `/anteojos-de-sol/{marca}/polarizados` omite modelos con colores mixtos (preexistente). En ML quedó como publicación aparte, no agrupada con la del negro mate.
+**Próximo paso exacto:** nada pendiente del Darlin; subido a `main`. El arreglo de polarizados por marca corre en otra sesión.
+
 ### ✅ Vulk While (receta, metal, talle chico, 3 colores): publicado en ML, cargado a la web y subido a `main` (2026-12-16, seed 235)
 **Qué se hizo:** `/anteojos-de-receta/vulk/vulk-while-receta`. 3 publicaciones tradicionales de Juan, $81.990, stock 3 c/u: C1 `MLA4333912190` (840050), C3 `MLA2397760353` (840052), C5 `MLA2397760355` (840054). Seed aplicado una vez con los informes de `catalog-loader` y `seo-strategist`; labels `bordeaux-mate` y `marron-mate`; frase de vuelta en Vulk Kirt; SELECT, ficha y grilla en preview sin errores de consola, escala igual al resto (sin override).
 **Decisiones:** `lens_compatibility` sólo monofocal (dato del founder, alto 41 mm), `size_fit` chico, sin Blue Cut en la web.
