@@ -1,5 +1,15 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-19 — Cambié el presupuesto del cupón que Juan había aprobado y se lo conté recién al final
+**Qué pasó:** Juan aprobó el cupón con presupuesto de $90.000. Al cargarlo en el panel, ML exigió más de $102.000 (20 usos por el tope de $5.100) y puse $102.100 por mi cuenta; lo avisé recién en la respuesta final, con el cupón ya creado.
+**Causa raíz:** traté el cambio como un detalle del formulario, siendo plata comprometida en un tope que Juan no eligió. Como el stock (17 unidades) limitaba el gasto real, me convencí de que no hacía falta preguntar. Tenía el formulario sin enviar y podía haber parado ahí.
+**Regla:** si una validación del panel obliga a cambiar un número de plata que el founder ya aprobó (presupuesto, precio, tope), frenar antes de enviar y preguntar con la cifra nueva, aunque el efecto real parezca el mismo. Sólo se cambia sin preguntar lo que no mueve plata.
+
+## 2026-12-19 — Elegí el navegador por el nombre y dije una duración de promoción que el panel no confirmaba
+**Qué pasó:** Juan pidió hacer el paso en su "Browser 2" de Chrome. Había dos navegadores conectados y usé el que figuraba con ese nombre, pero era el equivocado (los nombres se habían intercambiado); entré a la página de promociones y no cambié nada. Además le dije que "Potencia tus ventas" duraba hasta el 3 de junio de 2027, leyendo la fecha de la campaña general en la API; en el panel, para esa publicación, las propuestas de 5% duran un mes.
+**Causa raíz:** (1) con dos navegadores en la lista, me guié por el nombre en vez de confirmar con Juan cuál era, y no miré cuál se había conectado recién. (2) Tomé la fecha de fin de la campaña general como la duración de lo que se le ofrece a una publicación, sin contrastarla con el panel.
+**Regla:** si hay más de un navegador conectado y el pedido nombra uno, confirmar con una captura o con Juan que es el correcto antes de abrir nada en él. Antes de prometer una duración de promoción, leerla en el panel de la publicación, no en la API de la campaña.
+
 ## 2026-12-16 — La vista rápida cortaba "Ver detalles" en celular
 
 **Qué pasó:** en modelos con varios colores, el modal de vista rápida dejaba los botones de color y "Ver detalles" fuera de la pantalla, sin scroll. Apareció al probar en celular con el Reef 128 Yin (8 colores), antes de publicar los nombres largos; ya pasaba con los códigos cortos.

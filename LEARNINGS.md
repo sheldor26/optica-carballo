@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-19 — Cupones de Mercado Libre en Argentina: la API dice "Site MLA is not enabled", pero el panel sí los permite
+**Qué funcionó:** crear el cupón desde Central de vendedores > Promociones > Cupones > Crear promoción > "Cupón para todos los compradores". La API (`SELLER_COUPON_CAMPAIGN`) responde 400 en MLA, pero el panel crea la campaña `C-MLA…` y después la API sirve para leerla y verificarla (estado, presupuesto, ítems).
+**Regla que se confirmó:** el panel exige presupuesto mayor a 20 × el tope por compra, la vigencia máxima es un mes (fecha de inicio mañana) y el listado de publicaciones muestra "Participar" en TODAS: buscar por código de publicación antes de apretar. Las campañas de ML por publicación (NAVIDAD, etc.) duran lo que dice el panel, no lo que dice la campaña general en la API.
+
 ## 2026-12-16 — Comparar dos páginas de catálogo por los links que renderizan, no sólo por la base
 
 **Qué funcionó:** para unificar `/marca/polarizados` con `/polarizados` se sacaron los slugs del HTML de ambas antes y después y se diffearon, más un control de que ninguna ruta de foto de variantes no polarizadas apareciera en la página. **Ojo:** las tarjetas linkean con `?v=<sku>`; una regex que exija comilla después del slug cuenta de menos (dio 5 Rusty en vez de 42). En un worktree nuevo alcanzó con `pnpm install --frozen-lockfile`, enlazar `.env.local` y levantar el preview en otro puerto si el 3000 está ocupado.

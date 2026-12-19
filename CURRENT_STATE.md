@@ -5,6 +5,24 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Cupón de 5% para Rusty Xold SBLK/S10 creado en el panel de ML (2026-12-19)
+**Qué se hizo:** desde la pestaña Cupones del panel de vendedores (navegador de Chrome con la sesión de la óptica) se creó el cupón `C-MLA2093070` "Xold SBLK S10 5%": para todos los compradores, 5%, tope $5.100 por compra, mínimo $100.000, presupuesto $102.100, del 20/12/2026 al 19/01/2027. Se sumó sólo `MLA1388056603` (estado pendiente: arranca el 20/12; las otras ~750 publicaciones figuran sólo como candidatas, sin participar). La API de ML confirmó la campaña y el precio de la publicación no cambió ($101.063,55, stock 17).
+**Decisiones:** el presupuesto fue $102.100 y no los $90.000 hablados, porque el panel exige más de $102.000 (20 usos × tope de $5.100). El cupón no toca el precio, así que la web no se ve afectada. La API de cupones no sirve en Argentina ("Site MLA is not enabled"); el panel sí.
+**Problemas:** el cupón dura como máximo un mes; hay que renovarlo antes del 19/01/2027 creando otro igual. No se sumó a ninguna campaña de ML (NAVIDAD ni otras).
+**Próximo paso exacto:** renovar el cupón alrededor del 17/01/2027, o dejarlo vencer si Juan quiere darlo de baja.
+
+### ✅ Vulk The Sil negro mate (128301): precio de ML de $96.204 a $101.014 (2026-12-19)
+**Qué se hizo:** cambio de precio en `MLA1532396744` a pedido de Juan, con el precio de hoy chequeado antes (96.204, en pesos, sin precio tachado). Se leyó de nuevo después: 101.014, activa, stock 16, y nada más cambió. La web tomó el precio sola ($101.014).
+**Decisiones:** la publicación es de catálogo y no tiene una tradicional atada; se cambió ella directamente porque Juan la nombró. No se tocaron las otras dos de The Sil (siguen en $101.015,10).
+**Problemas:** ninguno. Quedan $1,10 de diferencia con las otras dos de The Sil: Juan pidió 101.014 y ellas están en 101.015,10.
+**Próximo paso exacto:** ninguno obligatorio; si Juan quiere el mismo precio exacto en las tres, se ajusta a 101.015,10 o las otras a 101.014.
+
+### ⏳ Consulta de los anteojos más grandes y medidas de lente sospechosas (2026-12-18)
+**Qué se hizo:** ranking por ancho total, de sol y de receta, sólo lectura. Más grande de sol: Vulk The Phone (154 mm); de receta: Rusty PRO 30 Optics (149 mm); el más grande de receta con mejor stock: Mormaii Frey (145 mm, 13 unidades).
+**Decisiones:** ninguna; no se tocó la base.
+**Problemas:** `lens_width_mm` sospechoso en modelos viejos: Reef 295 AI Design figura con 130 mm y Rusty Eslav, CCCP, Sotion y Exile con 67 a 75 mm.
+**Próximo paso exacto:** Juan mide y pasa el calibre real de esos cinco modelos (primero el Reef 295); con eso se corrige en la base.
+
 ### ✅ Polarizados por marca, tarjetas en color con stock y vista rápida (2026-12-16, subido a `main`)
 **Qué se hizo:** `/anteojos-de-sol/{marca}/polarizados` filtraba por `lens_treatment` del producto y se comía los modelos con colores mixtos. Ahora entra el producto con al menos una variante activa polarizada (`isPolarizedVariant`) y la tarjeta usa sólo esas variantes (precio, stock, miniaturas y foto). Medido en preview, antes → después: Mormaii 16 → 16, Reef 4 → 14, Rusty 12 → 42, Vulk 9 → 29; por marca ahora coincide slug por slug con `/anteojos-de-sol/polarizados` y no salió ningún producto. Ninguna foto de color no polarizado en las 4 páginas. `tsc` y eslint de los 3 archivos OK, sin errores de consola.
 **Decisiones:** el tipo de filtro `lens_treatment_includes` pasa a ser `polarized`, así `fetchCategoryByFilter` (noindex de la general) usa el mismo criterio. Cambian `lib/catalog/{brand-filters,polarized,queries}.ts`.
@@ -18,6 +36,7 @@
 **Qué se hizo:** `/anteojos-de-receta/vulk/vulk-saints-receta`: 123130 negro mate ($104.331, stock 2) y 123134 gris claro transparente ($89.678,85, sin stock). Seed aplicado con `catalog-loader` y `seo-strategist`; SELECT, ficha y grilla verificados en preview. Kit de ML del 123131 en `marketing/placas-ml/SUBIR-vulk-saints-receta-123131/` y texto en `PUBLICACION-vulk-saints-receta.md`; sus fotos web ya están en el bucket. El de sol sigue sin cargar.
 **Decisiones:** `hinge_system` integrada, lentes mono/bi/progresivo, sin GTIN (dudosos) y sin `size_fit` (el código no admite "grande"); peso y medidas del founder por sobre los de Vulk (25 g).
 **Problemas:** las patillas del 669K se ven azules en las fotos y el founder las describe negras.
+**Texto ML:** quedó además una descripción para los dos colores con stock en `PUBLICACION-vulk-saints-receta.md`.
 **Próximo paso exacto:** Juan publica el 123131 y pasa el link; con eso se suma a la web. Lo cargado ya está en `main` (2026-12-16).
 
 ### ✅ Rusty Darlin: 4º color (960190, negro brillo polarizado) publicado en ML y cargado en la web (2026-12-16, seed 236)
