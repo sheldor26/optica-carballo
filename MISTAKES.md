@@ -1,5 +1,15 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-21 — Borré el sello de la lente sin preguntarme qué tenía que ir en su lugar
+**Qué pasó:** Juan autorizó sacar el sello "POLARIZED" de las fotos de la REVO BLUE. Lo borré rellenando con el color de la lente y dejé la esquina vacía. Juan avisó que la lente real lleva el logo "R" de Rusty en ese lugar. Había una foto de la lente real (la mandó él) y la ficha de la patilla de otro modelo con el logo; yo no pensé en qué lleva de fábrica esa zona antes de vaciarla.
+**Causa raíz:** traté el sello como un defecto a tapar, no como un elemento que reemplaza a otro de fábrica (un logo grabado). Y no miré la foto real de la lente antes de editar.
+**Regla preventiva:** antes de borrar algo de una foto de producto, mirar una foto real de esa zona y preguntarse qué lleva el producto de fábrica ahí; si hay un logo o grabado que corresponde, ponerlo (recortado de una foto real, no dibujado) en la misma pasada.
+
+## 2026-12-20 — Le dije a Juan que el cupón no cambia el precio que se ve, sin haberlo verificado en la publicación
+**Qué pasó:** dije varias veces (19/12) que un cupón de ML "no cambia el precio de la publicación ni muestra precio tachado" y que el descuento "aparece al pagar". Era una afirmación de memoria, no verificada. El 20/12, con el cupón activo, abrimos la publicación: ML muestra al comprador el precio con cupón ($96.010,37) como precio principal, con el de lista tachado y la etiqueta "5% OFF con Cupón". Por eso Juan dudó y le recomendé sumar el Xold a NAVIDAD y borrar el cupón, cuando no hacía falta.
+**Causa raíz:** inferí cómo se ve una función de ML desde la API y la documentación (que habla del descuento "en el pago") en vez de mirar la vista de comprador de una publicación con cupón real. Además, el cupón estaba pendiente y no había nada visible para comparar.
+**Regla:** antes de afirmar cómo ve el comprador un descuento, cupón o promo de ML, mirarlo en pantalla en una publicación donde ya esté activo; si todavía no está activo, decir "no lo pude verificar" en vez de afirmarlo. Consecuencia evitada: Juan no llegó a aplicar NAVIDAD ni a borrar el cupón.
+
 ## 2026-12-19 — Cambié el presupuesto del cupón que Juan había aprobado y se lo conté recién al final
 **Qué pasó:** Juan aprobó el cupón con presupuesto de $90.000. Al cargarlo en el panel, ML exigió más de $102.000 (20 usos por el tope de $5.100) y puse $102.100 por mi cuenta; lo avisé recién en la respuesta final, con el cupón ya creado.
 **Causa raíz:** traté el cambio como un detalle del formulario, siendo plata comprometida en un tope que Juan no eligió. Como el stock (17 unidades) limitaba el gasto real, me convencí de que no hacía falta preguntar. Tenía el formulario sin enviar y podía haber parado ahí.

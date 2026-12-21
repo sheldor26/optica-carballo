@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-21 — Editar una foto de producto en Gemini web (Edge de Juan): subir con `file_upload`, sin control de pantalla
+**Qué funcionó:** cuando AGY no tiene cuota de imágenes (429), usar gemini.google.com en el navegador conectado de Juan: `find` del input de archivos oculto, `file_upload` con la foto base + una foto de referencia (en ese orden), pedido describiendo por orden (IMAGEN 1 / IMAGEN 2) y "no cambies nada más", Enter, esperar ~20-30 s. Para bajarla en tamaño completo (2770×1408 contra 866×442 de la original): abrir el menú "…" del editor de la imagen y elegir Download (el Download del menú del chat abre el editor en vez de bajar). Cae en `~/Downloads` como `Gemini_Generated_Image_*.jpeg`; ojo que ahí hay descargas de otras sesiones, identificar por tamaño y hora. Un chat nuevo por foto.
+**Regla que se confirmó:** para borrar un sello y reponer el logo real de fábrica (Zaedit REVO BLUE sin polarizar), darle a Gemini la foto de la pieza real como referencia rindió mucho mejor que el parche por código (que dejó el borde dentado). Sin copiar/pegar con `cmd+v` ni `request_full_control`.
+
 ## 2026-12-19 — Cupones de Mercado Libre en Argentina: la API dice "Site MLA is not enabled", pero el panel sí los permite
 **Qué funcionó:** crear el cupón desde Central de vendedores > Promociones > Cupones > Crear promoción > "Cupón para todos los compradores". La API (`SELLER_COUPON_CAMPAIGN`) responde 400 en MLA, pero el panel crea la campaña `C-MLA…` y después la API sirve para leerla y verificarla (estado, presupuesto, ítems).
 **Regla que se confirmó:** el panel exige presupuesto mayor a 20 × el tope por compra, la vigencia máxima es un mes (fecha de inicio mañana) y el listado de publicaciones muestra "Participar" en TODAS: buscar por código de publicación antes de apretar. Las campañas de ML por publicación (NAVIDAD, etc.) duran lo que dice el panel, no lo que dice la campaña general en la API.

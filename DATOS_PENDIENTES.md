@@ -878,3 +878,7 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **ML, color de la C3:** dice clip "Cristal Azul Oscuro" y vos dijiste gris oscuro (Reef indica lente acrílica). Bloquea: nada.
 - [ ] **GTIN:** C1 y C4 tienen el mismo (7791394256267); mirar las etiquetas. Bloquea: nada.
 - [ ] **Progresivos y bifocales:** los dejé como en tus publicaciones actuales; confirmalo. Bloquea: nada.
+
+## 🔄 Rusty Zaedit REVO BLUE sin polarizar (SKU 127064) — publicado en ML (MLA2421394951) y cargado en la web (seed 238, 2026-12-21)
+- [ ] **GTIN** (en ML figura "Otra razón"). No bloquea nada.
+- [ ] Confirmar con la unidad real el **antirreflejo en la cara interna** si cambia de proveedor/lote: hoy es dato tuyo, no figura en la ficha del fabricante.

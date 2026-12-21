@@ -133,6 +133,13 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'rusty-zaedit/ZAEDIT_SBLK_DRT03_f.jpg': 1.0,
   'rusty-zaedit/ZAEDIT_MBLK_R_BLUE_POL_p.jpg': 1.15,
   'rusty-zaedit/ZAEDIT_MBLK_R_BLUE_POL_f.jpg': 1.0,
+  // 4ª variante MBLK/REVO BLUE SIN polarizar (127064, seed 238). Fotos del kit
+  // `pnpm placas` (2000×1333, el anteojo ya ocupa ~92% del ancho), no las de
+  // fábrica de ~870×442. Medido (ancho del anteojo × scale): perfil S10/REVO pol 0.85×1.15 ≈ 0.975,
+  // frente 0.85×1.0 = 0.85; las nuevas ocupan 0.92 del ancho a 1.0, así que para igualar
+  // a sus hermanas el perfil va a 1.05 (≈0.965) y el frente a 0.93 (≈0.85).
+  'rusty-zaedit/perfil-revo-blue-sin-pol.jpg': 1.05,
+  'rusty-zaedit/frente-revo-blue-sin-pol.jpg': 0.93,
 
   // Rusty Tulle — sub-regla 15 obligatoria post-carga: scale 1.15
   // default emparejando con Vrast iter 2 (mismo aviador metal). Si tras
