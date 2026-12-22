@@ -141,6 +141,15 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'rusty-zaedit/perfil-revo-blue-sin-pol.jpg': 1.05,
   'rusty-zaedit/frente-revo-blue-sin-pol.jpg': 0.93,
 
+  // Rusty Valley (seed 239): fotos de `pnpm placas` (2000×1333, ocupan ~92% del ancho); 0.93 las
+  // iguala a las de fábrica del mismo grid.
+  'rusty-valley/perfil-fotocromatico.jpg': 0.93,
+  'rusty-valley/frente-fotocromatico.jpg': 0.93,
+  'rusty-valley/perfil-mblk-s08-pol.jpg': 0.93,
+  'rusty-valley/frente-mblk-s08-pol.jpg': 0.93,
+  'rusty-valley/perfil-sblk-g15-pol.jpg': 0.93,
+  'rusty-valley/frente-sblk-g15-pol.jpg': 0.93,
+
   // Rusty Tulle — sub-regla 15 obligatoria post-carga: scale 1.15
   // default emparejando con Vrast iter 2 (mismo aviador metal). Si tras
   // deploy queda chico vs grid → subir escalonado a 1.2/1.1. Si recorta

@@ -882,3 +882,8 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 ## 🔄 Rusty Zaedit REVO BLUE sin polarizar (SKU 127064) — publicado en ML (MLA2421394951) y cargado en la web (seed 238, 2026-12-21)
 - [ ] **GTIN** (en ML figura "Otra razón"). No bloquea nada.
 - [ ] Confirmar con la unidad real el **antirreflejo en la cara interna** si cambia de proveedor/lote: hoy es dato tuyo, no figura en la ficha del fabricante.
+
+## 🔄 Rusty Valley (seed 239, aplicado; MLA4370556074)
+- [ ] **¿Admite lentes graduadas?** Mientras no lo digas, la ficha oculta esa pregunta frecuente. Bloquea: nada.
+- [ ] **SKU de las polarizadas:** pasaste 110200/110201; ML y la web de Rusty dicen 968100/968101. Cargo los tuyos. Bloquea: nada.
+- [ ] **Medidas en `MLA1513210149`:** dice 56-21 y alto 44; las tuyas son 53-18 y 50.

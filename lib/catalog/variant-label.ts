@@ -179,6 +179,7 @@ const FRAME_COLOR_LABELS: Record<string, string> = {
 };
 
 const LENS_COLOR_LABELS: Record<string, string> = {
+  'amarillo-fotocromatico': 'Amarillo fotocromático',
   gris: 'Gris',
   marron: 'Marrón',
   verde: 'Verde',

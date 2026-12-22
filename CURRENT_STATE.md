@@ -5,6 +5,12 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Rusty Valley: fotocromático publicado en ML por API y 3 colores cargados en la web (2026-12-22), subido a `main` el 2026-12-22
+**ML:** publicación NUEVA `MLA4370556074` (110204), activa, $124.457 (precio confirmado por Juan), stock 3, Anteojos de Sol, `gold_pro`, envío gratis, 6 placas y descripción; verificada con GET. No se tocó `MLA1513210149` (pausada).
+**Web:** seed 239 aplicado y verificado: 3 variantes (110200 y 110201 stock 0 → `MLA1513210149`; 110204 → `MLA4370556074`), 8 fotos, primaria = perfil fotocromático, fotocromático en orden 1; scale 0.93; etiquetas `amarillo-fotocromatico` y `banda-deportiva`. PDP revisada en local.
+**Problemas:** la copia local (32 commits atrás) muestra la tarjeta en el color agotado; en producción el fix bff7a06 arranca en el color con stock, falta verlo tras el deploy.
+**Próximo paso exacto:** verificar PDP, grilla y `/polarizados` en producción tras el deploy. Pendiente suyo: corregir medidas en `MLA1513210149`.
+
 ### ⏳ Rusty Zaedit: nueva variante REVO BLUE SIN polarizar, con antirreflex en la cara interna (2026-12-21) — KIT DE ML LISTO
 **Qué pidió Juan:** subir a la web y a Mercado Libre la variante REVO BLUE del Zaedit sin polarizar, con antirreflex en la cara interna de la lente. No pasó SKU, fotos, precio ni stock todavía.
 **Auditoría (sólo lectura):** el Zaedit ya está cargado (`rusty-zaedit`, seed 38, 3 variantes TODAS polarizadas): 127063 MBLK/S10 POL, 127060 SBLK/DRT03, 127062 MBLK/REVO BLUE polarizada (azul espejado, stock 0, `MLA1564461732`). Medidas ya cargadas: 59-19-135, ancho total 146, alto 50. La REVO nueva es OTRA variante (no polarizada), no reemplaza a la 127062, así que va como publicación aparte en ML (la actual dice polarizado en el título). Hay que corregir en la web los textos que dicen "las 3 variantes son polarizadas" y el flag `lens_treatment` a nivel producto.

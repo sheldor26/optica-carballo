@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-22 — Publicar en Mercado Libre por API (cuenta User Products)
+**Qué funcionó** (Valley fotocromático, `MLA4370556074`): 1) copiar `listing_type_id`, `official_store_id`, `sale_terms` y `shipping` de una publicación propia que ya anda; 2) subir las placas a `POST /pictures/items/upload`; 3) mandar `family_name` (no `title`, no `variations`: ML arma el título y le agrega colores); 4) `POST /items/validate` no crea nada y responde 400 aunque sólo haya avisos (`type: warning`); `AGE_GROUP` se ignora por no modificable; 5) `POST /items` y después `POST /items/{id}/description`; 6) verificar con GET. Guardar el JSON del ítem creado y negarse a publicar si ya existe, para no duplicar.
+**Antes de publicar:** el precio lo confirma Juan; si es un cálculo, decir de dónde sale.
+
 ## 2026-12-21 — Editar una foto de producto en Gemini web (Edge de Juan): subir con `file_upload`, sin control de pantalla
 **Qué funcionó:** cuando AGY no tiene cuota de imágenes (429), usar gemini.google.com en el navegador conectado de Juan: `find` del input de archivos oculto, `file_upload` con la foto base + una foto de referencia (en ese orden), pedido describiendo por orden (IMAGEN 1 / IMAGEN 2) y "no cambies nada más", Enter, esperar ~20-30 s. Para bajarla en tamaño completo (2770×1408 contra 866×442 de la original): abrir el menú "…" del editor de la imagen y elegir Download (el Download del menú del chat abre el editor en vez de bajar). Cae en `~/Downloads` como `Gemini_Generated_Image_*.jpeg`; ojo que ahí hay descargas de otras sesiones, identificar por tamaño y hora. Un chat nuevo por foto.
 **Regla que se confirmó:** para borrar un sello y reponer el logo real de fábrica (Zaedit REVO BLUE sin polarizar), darle a Gemini la foto de la pieza real como referencia rindió mucho mejor que el parche por código (que dejó el borde dentado). Sin copiar/pegar con `cmd+v` ni `request_full_control`.

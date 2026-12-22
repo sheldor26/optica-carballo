@@ -73,6 +73,7 @@ const INCLUDES_LABELS: Record<string, string> = {
   franela: 'Franela de microfibra',
   'par-lentes-amarillas-adicionales': 'Par de lentes amarillas intercambiables',
   'adaptador-interno-lentes-graduadas': 'Adaptador interno para lentes graduadas',
+  'banda-deportiva': 'Banda deportiva elástica',
 };
 
 function asString(value: unknown): string | null {

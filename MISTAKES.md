@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-22 — La placa de medidas salió con los números de ejemplo de la plantilla
+**Qué pasó:** al generar el kit del Rusty Valley guardé las medidas en una variable (`M="--calibre 53 ..."`) y la pasé como `$M`. zsh no separa en palabras: `pnpm placas` recibió un solo argumento raro, no dio error y dejó la plantilla con 50-20-145, ancho 140 y alto 45. Lo vi al revisar la hoja del kit, antes de entregarlo.
+**Causa raíz:** costumbre de bash en un shell zsh, y un script que no avisa cuando le faltan medidas.
+**Regla:** en zsh, los flags repetidos van en un array (`med=(--calibre 53 ...)` y `"${med[@]}"`). Toda placa de medidas se abre y se compara número por número con lo que pasó Juan antes de entregar el kit.
+
 ## 2026-12-21 — Borré el sello de la lente sin preguntarme qué tenía que ir en su lugar
 **Qué pasó:** Juan autorizó sacar el sello "POLARIZED" de las fotos de la REVO BLUE. Lo borré rellenando con el color de la lente y dejé la esquina vacía. Juan avisó que la lente real lleva el logo "R" de Rusty en ese lugar. Había una foto de la lente real (la mandó él) y la ficha de la patilla de otro modelo con el logo; yo no pensé en qué lleva de fábrica esa zona antes de vaciarla.
 **Causa raíz:** traté el sello como un defecto a tapar, no como un elemento que reemplaza a otro de fábrica (un logo grabado). Y no miré la foto real de la lente antes de editar.
