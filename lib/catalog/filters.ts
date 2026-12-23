@@ -1,4 +1,5 @@
 import type { FilteredCatalogCard } from '@/lib/catalog/queries';
+import { cardPriceCents } from '@/lib/catalog/sort';
 
 /**
  * Buckets de precio para el filtro `?precio=` del catálogo. Single-select.
@@ -33,9 +34,9 @@ export function normalizePriceBucket(
 }
 
 /**
- * Filtra el catálogo por bucket de precio usando `minPriceCents` (el precio
- * "desde" del producto). Los productos sin precio (sin stock) NO matchean
- * ningún bucket. Pura, no muta. `null` = sin filtro → devuelve todo.
+ * Filtra el catálogo por bucket usando el precio que la tarjeta muestra
+ * (`cardPriceCents`). Los productos sin precio (sin stock) NO matchean ningún
+ * bucket. Pura, no muta. `null` = sin filtro → devuelve todo.
  */
 export function filterByPriceBucket<T extends FilteredCatalogCard>(
   products: T[],
@@ -45,8 +46,9 @@ export function filterByPriceBucket<T extends FilteredCatalogCard>(
   const def = PRICE_BUCKETS.find((b) => b.value === bucket);
   if (!def) return products;
   return products.filter((p) => {
-    if (p.minPriceCents === null) return false;
-    return p.minPriceCents >= def.minCents && p.minPriceCents < def.maxCents;
+    const price = cardPriceCents(p);
+    if (price === null) return false;
+    return price >= def.minCents && price < def.maxCents;
   });
 }
 

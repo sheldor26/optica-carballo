@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-23 — Ordenar por precio dejaba la primera fila en blanco y la lista desordenada
+**Qué pasó:** lo reportó el founder. Al reordenar, una tarjeta todavía no vista que pasaba a las primeras 4 quedaba en `opacity-0` para siempre. Además se ordenaba por el precio del color más barato mientras la tarjeta muestra el del primer color con stock.
+**Causa raíz:** `RevealOnScroll` copiaba `eager` al estado sólo al montar, y el efecto cortaba el observer sin marcar la tarjeta visible. El orden y la tarjeta calculaban el precio cada uno por su lado.
+**Regla:** una grilla que se reordena se prueba cambiando el orden en el navegador (no sólo cargando la página), mirando la primera fila y comparando los precios que se ven.
+
 ## 2026-12-23 — El seed 240 salió con un `ON CONFLICT` que no existe en `product_images`
 **Qué pasó:** escribí `ON CONFLICT (storage_path)` para las imágenes; la clave única es `(product_id, storage_path)` y el seed habría fallado al aplicarse. Lo corregí antes de correrlo.
 **Causa raíz:** escribí el cierre del INSERT de memoria en vez de copiarlo del seed anterior.

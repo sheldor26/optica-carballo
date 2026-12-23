@@ -161,7 +161,8 @@ function categorySubtitle(category: CategoryConfig, attrs: Record<string, unknow
   const isPolarized = treatments.includes('polarized');
 
   const prefix = category.slug === 'anteojos-de-sol' ? 'Anteojos de sol' : 'Anteojos de receta';
-  const shape = frameShapeToSpanish(frameShape);
+  const shape =
+    attrs.semi_wraparound === true ? 'semi envolventes' : frameShapeToSpanish(frameShape);
   const genderEs = genderToSpanish(gender);
 
   // Composición: "Anteojos de sol ovalados para mujer" (más descriptivo que

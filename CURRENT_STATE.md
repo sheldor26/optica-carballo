@@ -5,6 +5,13 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### 🔧 Grillas: hueco al ordenar, menú de orden en todas y "Semi envolvente" (2026-12-23), subido a `main`
+**Hecho:** (1) al ordenar por precio quedaban las primeras tarjetas invisibles (`reveal-on-scroll.tsx`); (2) marca, marca+género, marca+filtro, género y forma ahora tienen el menú de orden (`sortable-product-grid.tsx`); (3) el orden usa el precio que muestra la tarjeta, no el del color más barato; (4) Jackie 23 dice "Semi envolvente" (atributo `semi_wraparound`, ya cargado en la base). tsc, lint y build en verde; orden probado en el navegador en las dos direcciones.
+**Decisiones:** la forma de Jackie queda `ovalado` + `semi_wraparound` porque `envolvente` la mandaría a Deportivos. Las páginas de marca/género/forma ordenan sin `useSearchParams` para seguir siendo estáticas (ISR 5 min). El orden usa el precio visible porque otro número deja la grilla desordenada a la vista.
+**Revisión `nextjs-performance` (terminada):** sin bloqueantes. Se aplicó: reordenar antes de pintar (`useLayoutEffect`, para volver atrás desde una ficha) y el filtro de precio usa el mismo precio que la tarjeta. Probado después: volver atrás mantiene orden y posición; "hasta $80.000" no muestra nada por encima. tsc, lint y build en verde.
+**Problemas / menores aceptados:** al cargar con `?orden=` se ve un instante en relevancia (costo de mantener ISR). Las categorías principales suman una entrada al historial por cada cambio de orden y las grillas nuevas no; unificar cuando se toque. En el navegador de prueba con el panel oculto la página tarda en activarse.
+**Próximo paso exacto:** Juan prueba desde el celular ordenar en la página de Rusty.
+
 ### ✅ Rusty Jackie 23 (sol mujer, 3 colores) cargado en la base (2026-12-23), subido a `main` el 2026-12-23
 **Hecho:** seed 240 aplicado y verificado: 128914 (MBLK/S10 POL, `MLA1732594802`, $94.133,55, stock 4), 128910 (SBLK/S10 POL, `MLA1530345384`, stock 2), 128913 (SBH/G.Green, `MLA1961718908`, $82.108,95, stock 9, no polarizada, antirreflejo interno). 7 fotos; medidas del founder 59-12-130, alto 55, ancho 142. PDP y grilla vistas en local; no hizo falta scale.
 **Decisión:** el founder dijo semi envolvente; la forma queda `ovalado` y "semi envolvente" va en el texto, porque `envolvente` manda el modelo a Deportivos.

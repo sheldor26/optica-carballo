@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BreadcrumbJsonLd } from '@/components/seo/breadcrumb-jsonld';
 import { safeJsonLd } from '@/lib/seo/json-ld';
-import { ProductCard } from '@/components/product/product-card';
+import { SortableProductGrid } from '@/components/catalog/sortable-product-grid';
 import { RelatedCategoriesBlock } from '@/components/catalog/related-categories-block';
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll';
 import { Button } from '@/components/ui/button';
@@ -114,40 +114,26 @@ export function GenderCatalogPage({
           </Button>
         </div>
       ) : (
-        <section
-          aria-label={`Productos ${category.name.toLowerCase()} para ${target}`}
-          className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-16 md:gap-x-10 md:gap-y-20 lg:grid-cols-4"
-        >
-          {products.map((p, idx) => (
-            <RevealOnScroll
-              key={p.slug}
-              delay={(idx % 3) * 70}
-              className="h-full"
-              eager={idx < 4}
-            >
-              <ProductCard
-                priority={idx < 4}
-                product={{
-                  slug: p.slug,
-                  name: p.name,
-                  shortDescription: p.shortDescription,
-                  minPriceCents: p.minPriceCents,
-                  inStockCount: p.inStockCount,
-                  primaryImagePath: p.primaryImagePath,
-                  secondaryImagePath: p.secondaryImagePath,
-                  primaryImageScale: p.primaryImageScale,
-                  secondaryImageScale: p.secondaryImageScale,
-                  sizeFit: p.sizeFit,
-                  variants: p.variants,
-                  href: `/${p.categorySlug}/${p.brandSlug}/${p.slug}`,
-                  categorySlug: p.categorySlug,
-                  brandSlug: p.brandSlug,
-                  brandName: p.brandName,
-                }}
-              />
-            </RevealOnScroll>
-          ))}
-        </section>
+        <SortableProductGrid
+          ariaLabel={`Productos ${category.name.toLowerCase()} para ${target}`}
+          items={products.map((p) => ({
+            slug: p.slug,
+            name: p.name,
+            shortDescription: p.shortDescription,
+            minPriceCents: p.minPriceCents,
+            inStockCount: p.inStockCount,
+            primaryImagePath: p.primaryImagePath,
+            secondaryImagePath: p.secondaryImagePath,
+            primaryImageScale: p.primaryImageScale,
+            secondaryImageScale: p.secondaryImageScale,
+            sizeFit: p.sizeFit,
+            variants: p.variants,
+            href: `/${p.categorySlug}/${p.brandSlug}/${p.slug}`,
+            categorySlug: p.categorySlug,
+            brandSlug: p.brandSlug,
+            brandName: p.brandName,
+          }))}
+        />
       )}
 
       <RelatedCategoriesBlock links={relatedLinks} />

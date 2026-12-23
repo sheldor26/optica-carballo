@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BreadcrumbJsonLd } from '@/components/seo/breadcrumb-jsonld';
 import { CatalogJsonLd } from '@/components/seo/catalog-jsonld';
 import { Button } from '@/components/ui/button';
-import { ProductCard } from '@/components/product/product-card';
+import { SortableProductGrid } from '@/components/catalog/sortable-product-grid';
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll';
 import { cn } from '@/lib/utils';
 import {
@@ -130,21 +130,10 @@ export function BrandFilterCatalogPage({
       {items.length === 0 ? (
         <EmptyState brandName={brand.name} parentUrl={parentUrl} />
       ) : (
-        <section
-          aria-label={`Productos ${brand.name} ${filterLabel} en ${category.name.toLowerCase()}`}
-          className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-16 md:gap-x-10 md:gap-y-20 lg:grid-cols-4"
-        >
-          {items.map((item, idx) => (
-            <RevealOnScroll
-              key={item.slug}
-              delay={(idx % 3) * 70}
-              className="h-full"
-              eager={idx < 4}
-            >
-              <ProductCard product={item} priority={idx < 4} />
-            </RevealOnScroll>
-          ))}
-        </section>
+        <SortableProductGrid
+          items={items}
+          ariaLabel={`Productos ${brand.name} ${filterLabel} en ${category.name.toLowerCase()}`}
+        />
       )}
     </main>
   );

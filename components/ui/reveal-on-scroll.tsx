@@ -27,8 +27,17 @@ export function RevealOnScroll({
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(eager);
 
+  // `eager` puede CAMBIAR después del montaje: al reordenar una grilla, una
+  // tarjeta que no se había visto pasa a la primera fila. Si sólo mirara el
+  // estado inicial quedaría invisible para siempre (hueco al ordenar por
+  // precio, founder 2026-12-23).
+  const shown = eager || visible;
+
   useEffect(() => {
-    if (eager) return;
+    if (eager) {
+      setVisible(true);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
 
@@ -58,11 +67,11 @@ export function RevealOnScroll({
   return (
     <Tag
       ref={ref as React.RefObject<never>}
-      style={{ transitionDelay: visible ? `${delay}ms` : '0ms' }}
+      style={{ transitionDelay: shown ? `${delay}ms` : '0ms' }}
       className={cn(
         !eager &&
           'transition-[opacity,transform] duration-700 ease-out will-change-[opacity,transform]',
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
+        shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
         className,
       )}
     >

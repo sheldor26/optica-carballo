@@ -26,6 +26,7 @@ VALUES (
   "frame_material": "g-flex",
   "temple_material": "g-flex",
   "frame_shape": "ovalado",
+  "semi_wraparound": true,
   "lens_material": "policarbonato",
   "lens_treatment": ["uv400"],
   "gender": "female",

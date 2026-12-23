@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-23 — Orden en páginas estáticas sin perder ISR
+**Aprendizaje:** `useSearchParams` obliga a un Suspense y saca la grilla del HTML estático. Para marca/género/forma alcanza con un componente cliente que lee `?orden=` de `window.location` al montar y lo guarda con `history.replaceState`: las páginas siguen ISR de 5 min (verificado con `pnpm build`).
+**Reusar cuando:** haya que sumar un control de vista a una página de catálogo estática.
+
 ## 2026-12-23 — `frame_shape: envolvente` significa "deportivo" en la web
 **Aprendizaje** (Jackie 23): el valor `envolvente` alimenta la sección **Deportivos** (`brand-filters.ts`). Un clásico de mujer que el founder describe como "semi envolvente" conserva su forma real (`ovalado`) y "semi envolvente" va en el texto.
 **De paso:** la lista de precios CACIC en Descargas trae el código (SKU) de cada color; cruzarla por modelo evita cargar variantes sin SKU cuando ML no lo tiene.

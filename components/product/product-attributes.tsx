@@ -66,7 +66,12 @@ function lookup(map: Record<string, string>, key: string | null): string | null 
 
 export function ProductAttributes({ attributes }: { attributes: AttributesJson }) {
   const frameMaterial = lookup(FRAME_MATERIAL_LABELS, asString(attributes.frame_material));
-  const frameShape = lookup(FRAME_SHAPE_LABELS, asString(attributes.frame_shape));
+  // `semi_wraparound` sólo cambia cómo se NOMBRA la forma. No usar
+  // `frame_shape: 'envolvente'` para esto: ese valor manda a Deportivos.
+  const frameShape =
+    attributes.semi_wraparound === true
+      ? 'Semi envolvente'
+      : lookup(FRAME_SHAPE_LABELS, asString(attributes.frame_shape));
   const lensTreatments = asStringArray(attributes.lens_treatment)
     ?.map((k) => LENS_TREATMENT_LABELS[k])
     .filter((v): v is string => Boolean(v));
