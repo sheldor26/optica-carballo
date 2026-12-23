@@ -1,5 +1,9 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-23 — `frame_shape: envolvente` significa "deportivo" en la web
+**Aprendizaje** (Jackie 23): el valor `envolvente` alimenta la sección **Deportivos** (`brand-filters.ts`). Un clásico de mujer que el founder describe como "semi envolvente" conserva su forma real (`ovalado`) y "semi envolvente" va en el texto.
+**De paso:** la lista de precios CACIC en Descargas trae el código (SKU) de cada color; cruzarla por modelo evita cargar variantes sin SKU cuando ML no lo tiene.
+
 ## 2026-12-22 — Publicar en Mercado Libre por API (cuenta User Products)
 **Qué funcionó** (Valley fotocromático, `MLA4370556074`): 1) copiar `listing_type_id`, `official_store_id`, `sale_terms` y `shipping` de una publicación propia que ya anda; 2) subir las placas a `POST /pictures/items/upload`; 3) mandar `family_name` (no `title`, no `variations`: ML arma el título y le agrega colores); 4) `POST /items/validate` no crea nada y responde 400 aunque sólo haya avisos (`type: warning`); `AGE_GROUP` se ignora por no modificable; 5) `POST /items` y después `POST /items/{id}/description`; 6) verificar con GET. Guardar el JSON del ítem creado y negarse a publicar si ya existe, para no duplicar.
 **Antes de publicar:** el precio lo confirma Juan; si es un cálculo, decir de dónde sale.

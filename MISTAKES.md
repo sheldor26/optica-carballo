@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-23 — El seed 240 salió con un `ON CONFLICT` que no existe en `product_images`
+**Qué pasó:** escribí `ON CONFLICT (storage_path)` para las imágenes; la clave única es `(product_id, storage_path)` y el seed habría fallado al aplicarse. Lo corregí antes de correrlo.
+**Causa raíz:** escribí el cierre del INSERT de memoria en vez de copiarlo del seed anterior.
+**Regla:** un seed nuevo arranca copiando del último las cláusulas `INSERT ... ON CONFLICT` de las 3 tablas, y se compara antes de aplicar.
+
 ## 2026-12-22 — La placa de medidas salió con los números de ejemplo de la plantilla
 **Qué pasó:** al generar el kit del Rusty Valley guardé las medidas en una variable (`M="--calibre 53 ..."`) y la pasé como `$M`. zsh no separa en palabras: `pnpm placas` recibió un solo argumento raro, no dio error y dejó la plantilla con 50-20-145, ancho 140 y alto 45. Lo vi al revisar la hoja del kit, antes de entregarlo.
 **Causa raíz:** costumbre de bash en un shell zsh, y un script que no avisa cuando le faltan medidas.

@@ -5,11 +5,18 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
-### ✅ Rusty Valley: fotocromático publicado en ML por API y 3 colores cargados en la web (2026-12-22), subido a `main` el 2026-12-22
+### ✅ Rusty Jackie 23 (sol mujer, 3 colores) cargado en la base (2026-12-23), subido a `main` el 2026-12-23
+**Hecho:** seed 240 aplicado y verificado: 128914 (MBLK/S10 POL, `MLA1732594802`, $94.133,55, stock 4), 128910 (SBLK/S10 POL, `MLA1530345384`, stock 2), 128913 (SBH/G.Green, `MLA1961718908`, $82.108,95, stock 9, no polarizada, antirreflejo interno). 7 fotos; medidas del founder 59-12-130, alto 55, ancho 142. PDP y grilla vistas en local; no hizo falta scale.
+**Decisión:** el founder dijo semi envolvente; la forma queda `ovalado` y "semi envolvente" va en el texto, porque `envolvente` manda el modelo a Deportivos.
+**Problemas:** ninguno.
+**Próximo paso exacto:** Juan pasa el peso y dice si admite lentes graduadas (`DATOS_PENDIENTES.md`).
+
+### ✅ Rusty Valley: fotocromático publicado en ML por API y 3 colores cargados en la web (2026-12-22), subido (`554117c`) y verificado en producción
 **ML:** publicación NUEVA `MLA4370556074` (110204), activa, $124.457 (precio confirmado por Juan), stock 3, Anteojos de Sol, `gold_pro`, envío gratis, 6 placas y descripción; verificada con GET. No se tocó `MLA1513210149` (pausada).
 **Web:** seed 239 aplicado y verificado: 3 variantes (110200 y 110201 stock 0 → `MLA1513210149`; 110204 → `MLA4370556074`), 8 fotos, primaria = perfil fotocromático, fotocromático en orden 1; scale 0.93; etiquetas `amarillo-fotocromatico` y `banda-deportiva`. PDP revisada en local.
 **Problemas:** la copia local (32 commits atrás) muestra la tarjeta en el color agotado; en producción el fix bff7a06 arranca en el color con stock, falta verlo tras el deploy.
-**Próximo paso exacto:** verificar PDP, grilla y `/polarizados` en producción tras el deploy. Pendiente suyo: corregir medidas en `MLA1513210149`.
+**Producción (2026-12-22):** PDP con $124.457, "Quedan 3", banda y fotos; las grillas de Rusty y hombre arrancan en el fotocromático con precio; en `/anteojos-de-sol/rusty/polarizados` la tarjeta sale "Sin stock" con las 2 polarizadas (esperado).
+**Próximo paso exacto:** Juan corrige las medidas en `MLA1513210149`; sin pendientes míos.
 
 ### ⏳ Rusty Zaedit: nueva variante REVO BLUE SIN polarizar, con antirreflex en la cara interna (2026-12-21) — KIT DE ML LISTO
 **Qué pidió Juan:** subir a la web y a Mercado Libre la variante REVO BLUE del Zaedit sin polarizar, con antirreflex en la cara interna de la lente. No pasó SKU, fotos, precio ni stock todavía.

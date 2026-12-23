@@ -887,3 +887,8 @@ Se listan cuando se quiera con `pnpm ml:medidas`.
 - [ ] **¿Admite lentes graduadas?** Mientras no lo digas, la ficha oculta esa pregunta frecuente. Bloquea: nada.
 - [ ] **SKU de las polarizadas:** pasaste 110200/110201; ML y la web de Rusty dicen 968100/968101. Cargo los tuyos. Bloquea: nada.
 - [ ] **Medidas en `MLA1513210149`:** dice 56-21 y alto 44; las tuyas son 53-18 y 50.
+
+## ⏳ Rusty Jackie 23 (seed 240)
+- [ ] **Peso** (la ficha sale sin ese dato).
+- [ ] **¿Admite lentes graduadas?** Mientras tanto la FAQ de receta está oculta.
+- [ ] **`MLA1732594802`:** en la ficha de ML el modelo figura como "The Maker"; es Jackie 23.
