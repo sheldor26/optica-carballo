@@ -18,6 +18,10 @@ stock sí se pueden tomar de esas fuentes.
 
 ---
 
+## Vulk Pretend (2026-12-24)
+- **¿Admite lentes graduadas?** (no bloquea; sin eso no se promete).
+- **GTIN de cada color** (no bloquea; sale como "Otra razón").
+
 ## 🔴 Bloqueando ahora
 
 - [ ] **Rusty Blion** (2026-12-09, SKU 128880/1/2): peso. No bloquea.

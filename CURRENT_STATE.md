@@ -5,11 +5,20 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Vulk Pretend publicado en ML y en la web (2026-12-24)
+**Hecho:** `MLA2434257981` (116220, negro) y `MLA4377103634` (116222, marrón), publicados por API, $89.572,50 (sugerido exacto de la lista), stock 3 y 3, 6 cuotas y Envíos Flex confirmados en el panel de vendedor. Web: seed 241 aplicado, 5 fotos, `/anteojos-de-sol/vulk/vulk-pretend` en producción; en la grilla se ve del tamaño de los vecinos (sin override).
+**Decisiones:** sin placa de lentes recetados; medidas del founder (133 / 44); peso 31 g de Vulk.
+**Problemas:** las publicaciones por API salieron con Flex sin activar (`self_service_out`): se activó con `POST /flex/sites/MLA/items/{id}/v2`. Las cuotas se miran en el panel ("Condiciones"), no en la publicación pública (ahí decía 9).
+**Git:** seed 241 y docs subidos a `main` el 2026-12-24.
+**Próximo paso exacto:** sin pendientes míos; Juan puede decir si el Pretend admite lentes graduadas.
+**Valley fotocromático:** 3 unidades en ML y 3 en la web.
+
 ### 🔧 Grillas: hueco al ordenar, menú de orden en todas y "Semi envolvente" (2026-12-23), subido a `main`
 **Hecho:** (1) al ordenar por precio quedaban las primeras tarjetas invisibles (`reveal-on-scroll.tsx`); (2) marca, marca+género, marca+filtro, género y forma ahora tienen el menú de orden (`sortable-product-grid.tsx`); (3) el orden usa el precio que muestra la tarjeta, no el del color más barato; (4) Jackie 23 dice "Semi envolvente" (atributo `semi_wraparound`, ya cargado en la base). tsc, lint y build en verde; orden probado en el navegador en las dos direcciones.
 **Decisiones:** la forma de Jackie queda `ovalado` + `semi_wraparound` porque `envolvente` la mandaría a Deportivos. Las páginas de marca/género/forma ordenan sin `useSearchParams` para seguir siendo estáticas (ISR 5 min). El orden usa el precio visible porque otro número deja la grilla desordenada a la vista.
 **Revisión `nextjs-performance` (terminada):** sin bloqueantes. Se aplicó: reordenar antes de pintar (`useLayoutEffect`, para volver atrás desde una ficha) y el filtro de precio usa el mismo precio que la tarjeta. Probado después: volver atrás mantiene orden y posición; "hasta $80.000" no muestra nada por encima. tsc, lint y build en verde.
 **Problemas / menores aceptados:** al cargar con `?orden=` se ve un instante en relevancia (costo de mantener ISR). Las categorías principales suman una entrada al historial por cada cambio de orden y las grillas nuevas no; unificar cuando se toque. En el navegador de prueba con el panel oculto la página tarda en activarse.
+**Producción (2026-12-23):** commit `2d69e7e`. Verificado en opticacarballo.com.ar: menú en marca, marca+género, polarizados, género y forma, todas con `x-vercel-cache: HIT`; en `/anteojos-de-sol` 116 modelos en orden en las dos direcciones, sin tarjetas invisibles; Jackie 23 dice "Semi envolvente". Esta línea queda local hasta el próximo "subí".
 **Próximo paso exacto:** Juan prueba desde el celular ordenar en la página de Rusty.
 
 ### ✅ Rusty Jackie 23 (sol mujer, 3 colores) cargado en la base (2026-12-23), subido a `main` el 2026-12-23

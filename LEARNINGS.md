@@ -1,5 +1,17 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-24 — Envíos Flex por API y panel de vendedor
+**Aprendizaje:** un ítem creado por API sale con `self_service_out`; `POST https://api.mercadolibre.com/flex/sites/MLA/items/{id}/v2` (204) lo activa. El panel del vendedor está en Chrome (Edge tiene otra cuenta) y en la columna "Condiciones" muestra cuotas y Flex; la extensión de Claude puede estar instalada pero sin habilitar.
+**Reusar cuando:** se publique cualquier producto nuevo.
+
+## 2026-12-24 — La lista CACIC vigente está en OptiSys, no en Descargas
+**Aprendizaje:** para un precio, mirar `catalogo_cacic` (base de OptiSys, `precio` en centavos, se actualiza por "consulta automática"; hay copia en el Postgres local). La planilla de Vulk sol en Descargas era de julio y estaba 5 % abajo. El precio de sol en web y ML sale de lista × 2,7 (el "Precio Sugerido Final").
+**Reusar cuando:** haya que poner precio a un producto nuevo.
+
+## 2026-12-24 — Bajar fotos del portal CACIC y kit de sol
+**Aprendizaje:** Chrome frena la descarga múltiple: después de la primera, pedir cada `/marketing/<marca>/<slug>/download` con una navegación aparte (avisa "ended without loading a page" y el archivo baja igual). Con `--tipo sol`, `pnpm placas` genera igual la placa 05 "se pueden adaptar lentes": borrarla si Juan no confirmó que admite receta.
+**Reusar cuando:** se arme un kit de sol con fotos de CACIC.
+
 ## 2026-12-23 — Orden en páginas estáticas sin perder ISR
 **Aprendizaje:** `useSearchParams` obliga a un Suspense y saca la grilla del HTML estático. Para marca/género/forma alcanza con un componente cliente que lee `?orden=` de `window.location` al montar y lo guarda con `history.replaceState`: las páginas siguen ISR de 5 min (verificado con `pnpm build`).
 **Reusar cuando:** haya que sumar un control de vista a una página de catálogo estática.

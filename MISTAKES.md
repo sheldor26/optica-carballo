@@ -1,5 +1,10 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-24 — Vulk Pretend: cuotas mal leídas, Flex sin activar y precio $2,70 arriba
+**Qué pasó:** informé "9 cuotas" mirando la publicación pública (el panel del vendedor dice 6); publiqué sin revisar Envíos Flex y salió desactivado (lo pidió Juan); propuse $89.575,20 copiando el Dieven, cuando el sugerido de la lista es $89.572,50.
+**Causa raíz:** tomé fuentes indirectas en lugar de la del negocio (panel, lista vigente) y no tenía Flex en el chequeo posterior a publicar.
+**Regla:** tras publicar por API: activar Flex y verificar en el panel "Condiciones" (6 cuotas, Flex, stock, SKU). El precio se calcula de la lista vigente, no de un producto parecido.
+
 ## 2026-12-23 — Ordenar por precio dejaba la primera fila en blanco y la lista desordenada
 **Qué pasó:** lo reportó el founder. Al reordenar, una tarjeta todavía no vista que pasaba a las primeras 4 quedaba en `opacity-0` para siempre. Además se ordenaba por el precio del color más barato mientras la tarjeta muestra el del primer color con stock.
 **Causa raíz:** `RevealOnScroll` copiaba `eager` al estado sólo al montar, y el efecto cortaba el observer sin marcar la tarjeta visible. El orden y la tarjeta calculaban el precio cada uno por su lado.
