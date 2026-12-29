@@ -1,5 +1,54 @@
 # Óptica Carballo — Mistakes Log
 
+## 2026-12-29 — Puse el grabado "REEF" en la foto de costado, donde no se ve
+- **Qué pasó:** el founder pidió la inscripción en la lente izquierda mirando de frente; yo la agregué también en la vista de tres cuartos, en la lente del fondo. Salió así publicada en ML hasta que la detectó.
+- **Causa raíz:** trasladé la posición de la vista de frente a otra vista sin mirar las fotos aprobadas del Pulse, donde la de costado no la muestra.
+- **Regla:** el grabado de la lente va sólo en la foto de frente. Antes de agregar un detalle a una vista, comparar con la misma vista de un modelo ya aprobado.
+
+## 2026-12-29 — Publiqué el Aerial C17 sin mostrar antes las placas y el texto
+- **Qué pasó:** con el "sí, publicalo" creé MLA4399843670 sin que el founder viera título, descripción ni placas; después detectó un error (todavía sin precisar).
+- **Causa raíz:** tomé la aprobación de precio y stock como aprobación del contenido.
+- **Regla:** antes de crear una publicación en ML, mandarle las placas, el título y la descripción, y esperar su OK sobre eso.
+
+## 2026-12-29 — Presenté fotos como del Aerial sin decir en qué me basaba
+- **Qué pasó:** mostré las fotos 2892-2894 como del Reef 177 sin aclarar que era por la forma del armazón; ninguna trae rótulo.
+- **Causa raíz:** el servidor de Reef no dice de qué modelo es cada id y di la coincidencia visual por dato.
+- **Regla:** al asignar una foto a un modelo, decir en el mismo mensaje si es por rótulo, por ficha o sólo por parecido. (El founder confirmó después que la 2892 es el armazón del C17.)
+
+## 2026-12-29 — Publiqué los Reef en 6 cuotas y van en 3
+
+**Qué pasó:** las dos publicaciones nuevas del Reef 161 Pulse salieron en 6 cuotas. El founder lo corrigió; el mismo día yo había visto que las demás publicaciones del Pulse decían 3 y sólo lo avisé.
+**Causa raíz:** tomé como regla general el "6 cuotas" que dijo sobre productos Vulk, aunque la web ya tenía la regla por marca (`lib/site/installments.ts`).
+**Regla:** antes de publicar en ML, copiar las cuotas de las publicaciones hermanas y de la regla por marca; si no coinciden con lo que creo, preguntar antes de publicar.
+
+## 2026-12-29 — Entregué dos fotos de la misma variante con distinto color de lente
+
+**Qué pasó:** el perfil de la C28 salió con lentes gris neutro y el frente con lentes violáceas. Lo vi, lo entregué igual con un aviso y el founder me pidió corregirlo.
+**Causa raíz:** usé como molde del frente la foto de la C29 (lentes violáceas) y no le pedí a Gemini el tono del perfil.
+**Regla:** las fotos de una misma variante tienen que coincidir en color antes de entregarlas. Pasar el perfil como referencia de color y medir los píxeles de la lente en las dos.
+
+## 2026-12-29 — Cerré el turno con una verificación todavía corriendo
+
+**Qué pasó:** escribí el mensaje de cierre mientras el listado de publicaciones seguía en segundo plano, con su script temporal en `scripts/`. El listado además terminó fallando, así que la verificación no estaba hecha.
+**Causa raíz:** traté una tarea en segundo plano como si fuera a terminar bien y pudiera cerrarse después.
+**Regla:** no cerrar con una verificación en curso: esperarla, leer el resultado y confirmar que el script temporal se borró.
+**Se repitió el mismo día:** cerré con el control de carga del Aerial C17 todavía corriendo y después lo detuve; hubo que correrlo de nuevo. Los controles se esperan antes de escribir el cierre.
+
+## 2026-12-24 — Di por publicada una publicación que ML frenó minutos después
+**Qué pasó:** `MLA4376665196` quedó `active` al crearla y pasó a `under_review` por marca no acreditada (leyó Ray-Ban en una foto). Lo vi recién al releer después del cambio de título.
+**Causa raíz:** verifiqué una sola vez, apenas creada; la moderación automática llega minutos después.
+**Regla:** releer estado y `/moderations/last_moderation/{id}-ITM` unos minutos después de publicar o editar, antes de cerrar.
+
+## 2026-12-24 — Título de ML de 44 caracteres en una publicación nueva
+**Qué pasó:** publiqué The Trial celeste con "Anteojos De Sol Vulk The Trial Aviador Uv400" (44 de 60). El founder lo vio y pidió usar todo.
+**Causa raíz:** armé el título como nombre del modelo y no conté el espacio libre ni las formas de búsqueda (lentes, gafas, unisex).
+**Regla:** todo título va en 60/60, contado con código antes de publicar, con lo más buscado primero: "Anteojos Lentes De Sol" + Polarizados (si lo es) + Marca Modelo + lo genérico al final. En las dos correcciones siguientes (58 y un 60 desordenado) hubo que rehacerlo.
+
+## 2026-12-24 — Publicación multivariante con una descripción por color
+**Qué pasó:** publiqué las dos variantes del Vulk Pretend con textos distintos; en el editor de ML la caja de descripción única aparece vacía y Juan creyó que no había cargado ninguna.
+**Causa raíz:** armé la descripción por ítem (así es la API) sin pensar cómo la ve él en el editor, que agrupa las variantes.
+**Regla:** en publicaciones de varias variantes, un solo texto sobre el modelo en general, SIN hablar de colores (el primer texto único que armé los nombraba y Juan lo corrigió), cargado igual en cada ítem.
+
 ## 2026-12-24 — Vulk Pretend: cuotas mal leídas, Flex sin activar y precio $2,70 arriba
 **Qué pasó:** informé "9 cuotas" mirando la publicación pública (el panel del vendedor dice 6); publiqué sin revisar Envíos Flex y salió desactivado (lo pidió Juan); propuse $89.575,20 copiando el Dieven, cuando el sugerido de la lista es $89.572,50.
 **Causa raíz:** tomé fuentes indirectas en lugar de la del negocio (panel, lista vigente) y no tenía Flex en el chequeo posterior a publicar.

@@ -849,6 +849,8 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'vulk-the-trial/THE TRIAL-SBLK_ORANGE - f.jpg': 1.0,
   'vulk-the-trial/THE TRIAL-MDEMI-068_UPG15 POL -  p.jpg': 1.08,
   'vulk-the-trial/THE TRIAL-MDEMI-068_UPG15 POL -  f.jpg': 1.0,
+  'vulk-the-trial/perfil-lbs59.jpg': 0.97,
+  'vulk-the-trial/frente-lbs59.jpg': 0.9,
 
   // Rusty The Take SOL — aviador doble puente polarizado. 900×442 → 1.15 (founder pidió agrandar 2026-07-01).
   'rusty-the-take/THE_TAKE_L.GREY-mblk_s10_pol_-_p.jpg': 1.20,
@@ -902,6 +904,10 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'reef-161-pulse/perfil-c13.jpg': 0.93,
   'reef-161-pulse/perfil-c14.jpg': 0.93,
   'reef-161-pulse/perfil-c16.jpg': 0.93,
+  'reef-161-pulse/perfil-c28.jpg': 0.93,
+  'reef-161-pulse/frente-c28.jpg': 0.93,
+  'reef-161-pulse/perfil-c29.jpg': 0.93,
+  'reef-161-pulse/frente-c29.jpg': 0.93,
   // Reef 155 Ali (seed 164): 7 fotos al 92% del ancho, igual que los demás Reef; 0.93 a verificar con `pnpm auditar:encuadre`.
   'reef-155-ali/perfil-c25.jpg': 0.93,
   'reef-155-ali/perfil-c24.jpg': 0.93,
@@ -937,6 +943,8 @@ export const IMAGE_SCALE_OVERRIDES: Record<string, number> = {
   'reef-177-aerial/perfil-c11.jpg': 0.93,
   'reef-177-aerial/perfil-c09.jpg': 0.93,
   'reef-177-aerial/perfil-c15.jpg': 0.93,
+  'reef-177-aerial/perfil-c17.jpg': 0.93,
+  'reef-177-aerial/frente-c17.jpg': 0.93,
   // Reef 129 Yang (seed 157): valor inicial 0.93, a verificar con `pnpm auditar:encuadre` (objetivo 86% ±7).
   'reef-129-yang/perfil-c011.jpg': 0.93,
   'reef-129-yang/perfil-c012.jpg': 0.93,

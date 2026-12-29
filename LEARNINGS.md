@@ -1,5 +1,40 @@
 # Óptica Carballo — Learnings Log
 
+## 2026-12-29 — Sumar una variante que difiere en un tratamiento: releer la descripción del producto
+- El Aerial decía que todas las versiones tenían antirreflejo y que eran cuatro; la C17 lo volvía falso. Buscar en la descripción las frases con "todas", "las N versiones" y el tratamiento antes de cargar.
+- `pnpm fotos:subir` quiere `--sufijo -c17` con espacio; con `=` lo ignora sin avisar.
+
+## 2026-12-29 — Variante que sólo cambia la lente: editar la foto de otro color en Gemini
+- Base = foto de la marca del mismo armazón; pedir sólo el color de lente. Salió a la primera, con logo y letras intactos.
+- El frente sale bien pasando una foto de frente de otra tienda como referencia de forma (no se publica).
+- La inscripción de la lente se agrega en un segundo paso, con un recorte de la inscripción real como referencia.
+
+## 2026-12-29 — Barrer fotos de Reef por id: hoja de miniaturas y filtro por proporción
+- `https://reefeyewear.com/<id>/<nombre>.jpg` responde con la foto de ese id aunque el nombre sea de otro modelo: el nombre no prueba qué modelo es, hay que mirarla.
+- Para revisar cientos: bajar en paralelo, quedarse con las anchas (ancho/alto > 1,9 y ancho ≥ 900) y armar hojas de 30 con el id rotulado.
+- `/usr/bin/python3 -I` no ve PIL (está en los paquetes del usuario): usar `-E` y dejar el script en una carpeta distinta de la de descargas.
+
+## Publicar en ML por API en 3 cuotas (2026-12-29)
+
+Un `gold_pro` creado por API sale en 6 cuotas. Para dejarlo en 3: `PUT /items/{id}` con `tags` = los actuales + `3x_campaign` (modificar el sale_term `INSTALLMENTS_CAMPAIGN` da error). En el panel, mirar las variantes abiertas: la fila de la familia tarda en actualizarse.
+Para las placas con fotos de Gemini que llegan hasta el borde: agregar margen blanco antes de `pnpm placas`, y fijar los puntos con `--a1..--a4` si el calce con otro color es bajo.
+
+## Color que la marca no publica: recolorear en Gemini un color hermano, con una foto real de referencia (2026-12-29)
+
+Reef 161 C29 no está en la web de la marca. Se tomó el color más parecido (021, 1300 px), se subió junto a la foto real del founder y se pidió cambiar sólo el metal del armazón. Salió a la primera, con el mismo encuadre, a 3008 px y fondo blanco puro. Elegir la base por color de puntas y detalles deja un solo cambio para pedir.
+Para el **frente**, que la marca no tiene: subir la foto real de frente (patillas plegadas, derecha) como base de forma, la de estudio como color y un recorte del grabado de la lente.
+Si Gemini deforma un logo chico, una segunda pasada en el mismo chat con un recorte del logo real ("corregí solo ese logo") lo arregló a la primera. Revisar siempre los logos con zoom.
+
+## Para saber si un modelo ya está publicado en ML, buscarlo en el panel antes que barrer la API (2026-12-29)
+
+`vendedores.mercadolibre.com.ar/publicaciones?search=161&tab=ALL` (Chrome) muestra en una sola página todas las publicaciones del modelo, con estado, stock, precio y cuotas. El barrido por API de los ~1.100 ítems se cortó a mitad (ML devolvió HTML y después timeout).
+
+## 2026-12-24 — Moderación de marca en ML (GATING_V2)
+El motivo exacto y la evidencia salen de `GET /moderations/last_moderation/{itemId}-ITM` (dice qué texto detectó y si fue en imagen o texto). El historial: `GET /moderations/infractions/{userId}`. Un aviador con logo cursivo en la lente puede leerse como Ray-Ban.
+
+## 2026-12-24 — Cambiar el título de una publicación creada por API
+`PUT /items/{id}` con `family_name` da 400; el que funciona es `PUT /items/{id}/family_name` (200) mientras la publicación no tenga ventas. ML agrega el color después del nombre de familia: los 60 caracteres son del nombre de familia y no conviene repetir el color adentro. La web de Vulk sirve las fotos por variante en `/img/productos/<hash>.jpg`.
+
 ## 2026-12-24 — Envíos Flex por API y panel de vendedor
 **Aprendizaje:** un ítem creado por API sale con `self_service_out`; `POST https://api.mercadolibre.com/flex/sites/MLA/items/{id}/v2` (204) lo activa. El panel del vendedor está en Chrome (Edge tiene otra cuenta) y en la columna "Condiciones" muestra cuotas y Flex; la extensión de Claude puede estar instalada pero sin habilitar.
 **Reusar cuando:** se publique cualquier producto nuevo.

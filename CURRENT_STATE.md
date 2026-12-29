@@ -5,12 +5,44 @@
 > de verdad). Las entries históricas por-producto más abajo son registro, no estado
 > vigente. Detalle verificable en `CLOUD_APPLIED.md`.
 
+### ✅ Reef 177 Aerial C17: publicado en ML y cargado en la web (2026-12-29)
+
+**Datos del founder:** armazón negro mate con detalles plateados, lente marrón claro, polarizada, sin antirreflejo, GTIN 7890394207269, stock 3.
+**ML:** MLA4399843670, activa, $156.362,04, 3 cuotas, Flex, SKU REEF177-C17, 5 fotos (perfil y placa de detalles corregidas).
+**Web:** seed `244_reef_177_aerial_c17.sql` aplicado y verificado por SELECT y en la ficha de producción; fotos `perfil-c17.jpg` y `frente-c17.jpg`. Se corrigieron en la descripción las frases que decían que todas las versiones tienen antirreflejo y que eran cuatro.
+**Decisiones:** "REEF" grabado sólo en la foto de frente; en la de costado esa lente no muestra la inscripción (corrección del founder).
+**Problemas:** la subida con `--sufijo=-c17` ignoró el sufijo y dejó `reef-177-aerial/perfil.jpg` y `frente.jpg` en el storage sin ninguna ficha que los use; no los borré.
+**Controles:** seo-strategist sin cambios; catalog-loader (segunda corrida) sin errores en el seed 244; ficha y texto de ML revisados a mano.
+
+**Próximo paso exacto:** el founder pidió "subí todo"; después, mirar la publicación y la ficha desde el celular.
+
+### ✅ Reef 161 Pulse C28 y C29: publicadas en ML y cargadas en la web (2026-12-29)
+
+- **ML (por API):** C28 `MLA4399865662` · C29 `MLA4399840012`, activas, variantes de una misma familia, título "Anteojos Lentes De Sol Polarizados Reef 161 Pulse Aviador UV" (ML le agrega el color), $154.370,04, 2 u. cada una, garantía 1 año, Flex, **3 cuotas** (salieron en 6 y el founder lo corrigió), SKU REEF161-C28/C29, GTIN cargados. Una sola descripción general.
+- **Web:** seed 243 aplicado y verificado (SELECT + ficha en producción: C28 y C29 con 2 u. y 3 cuotas). Fotos `perfil/frente-c28/c29.jpg`.
+- **Placas:** `marketing/placas-ml/reef-161-c28/` y `-c29/` (callouts v2 con puntos fijados a mano).
+- **Sin subir a main:** escalas 0.93 en `image-scale-overrides.ts`, seed 243 y docs (también siguen locales los de The Trial, seed 242).
+- **Visto al pasar:** las publicaciones viejas del Pulse dicen 61-15 y alto 45 en ficha/descripción (las medidas del founder son 60-14 y 49) y "Sin garantía". El panel de ML pide confirmar datos fiscales.
+
+El $106.171,98 que mencionó el founder fue una lectura equivocada suya (aclarado): los precios quedan como están.
+
+**Próximo paso exacto:** Juan dice "subí"; y decide si se corrigen medidas y garantía en las publicaciones viejas del Pulse.
+
+### ⏳ Vulk The Trial celeste (125724): cargado en web; ML en revisión (2026-12-24)
+- **ML:** `MLA4376665196`, $87.323,40, stock 3, Flex, título 60/60 "Anteojos Lentes De Sol Vulk The Trial Aviador Unisex Moderno" (lo más buscado primero). **Estado `under_review` / `pending_documentation`**: moderación automática de marca ("La marca no está acreditada", detectó **Ray-Ban en una imagen**). Falso positivo probable (logo cursivo Vulk en la lente). No borrar ni republicar: **Juan reclama desde el panel con la factura del distribuidor**.
+- **Web:** seed 242 aplicado y visto en la ficha (5 variantes; categoría de lente por variante, celeste cat 2). No la afecta la revisión de ML.
+- **Local, va con el próximo "subí":** seed 242, escalas de foto (0,97 / 0,9), docs.
+- **Otros títulos:** las 2 Pretend ya las editó Juan (59). Valley fotocromático (58): propuesto "Anteojos Lentes De Sol Fotocromáticos Rusty Valley Deportivo", después de resolver la revisión (el 23/12 tuvo aviso de fotos, sigue activa).
+- **Panel:** antes de esto ya marcaba 1 publicación "con riesgo de suspensión" por propiedad intelectual; revisarla.
+- **Proceso nuevo:** antes de publicar, mirar cómo lo tiene la competencia en ML.
+
 ### ✅ Vulk Pretend publicado en ML y en la web (2026-12-24)
 **Hecho:** `MLA2434257981` (116220, negro) y `MLA4377103634` (116222, marrón), publicados por API, $89.572,50 (sugerido exacto de la lista), stock 3 y 3, 6 cuotas y Envíos Flex confirmados en el panel de vendedor. Web: seed 241 aplicado, 5 fotos, `/anteojos-de-sol/vulk/vulk-pretend` en producción; en la grilla se ve del tamaño de los vecinos (sin override).
 **Decisiones:** sin placa de lentes recetados; medidas del founder (133 / 44); peso 31 g de Vulk.
 **Problemas:** las publicaciones por API salieron con Flex sin activar (`self_service_out`): se activó con `POST /flex/sites/MLA/items/{id}/v2`. Las cuotas se miran en el panel ("Condiciones"), no en la publicación pública (ahí decía 9).
 **Git:** seed 241 y docs subidos a `main` el 2026-12-24.
 **Próximo paso exacto:** sin pendientes míos; Juan puede decir si el Pretend admite lentes graduadas.
+**Descripciones (2026-12-24, cerrado):** Juan pegó el texto único sin colores; verificado por API: `MLA2434257981` y `MLA4377103634` tienen el mismo texto (1.042 caracteres), activas, $89.572,50, stock 3, Flex activo. Las próximas multivariantes van con una sola descripción general. Estas notas están locales hasta el próximo "subí".
 **Valley fotocromático:** 3 unidades en ML y 3 en la web.
 
 ### 🔧 Grillas: hueco al ordenar, menú de orden en todas y "Semi envolvente" (2026-12-23), subido a `main`

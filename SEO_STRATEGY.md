@@ -1058,6 +1058,7 @@ Secundarias de respaldo: `anteojos para mujer` (480/7), `armazones vulk` (110/8 
 65. Rusty Valley (sol, rectangular hombre G-Flex, 2 polarizados + 1 fotocromático), seed 239 (2026-12-22): slug `rusty-valley`, title `Anteojos de Sol Rusty Valley Hombre | Óptica Carballo`, meta (155), branded + soporte `anteojos de sol rusty hombre` (390/9) y `lentes de sol rusty hombre` (320/9); "deportivo" sólo en el texto; fotocromático sin página ni keyword propia; sin menciones de manejo ni noche.
 66. Rusty Jackie 23 (sol, ovalado mujer G-Flex, 2 polarizados + 1 degradé), seed 240 (2026-12-23): slug `rusty-jackie-23`, title `Anteojos de Sol Rusty Jackie 23 Mujer | Óptica Carballo`, meta (150), branded de modelo (volumen 0) + soporte `rusty lentes de sol mujer` (390/9) y `anteojos de sol rusty mujer` (260/10); sin "ovalados" en el title para no competir con el EYSY.
 67. Vulk Pretend (sol, rectangular unisex G-Flex, 2 polarizados), seed 241 (2026-12-24): slug `vulk-pretend`, title `Lentes de Sol Vulk Pretend Polarizados, UV400`, branded de modelo + soporte `lentes de sol vulk` (1.300/8); sin "Rectangulares" en el title para no competir con Day Light y Platz.
+68. Vulk The Trial (sol), 5ª variante celeste MBLK-046/LBS59, seed 242 (2026-12-24): meta title y description sin cambios; ahora 2/5 polarizadas y la celeste es categoría 2 (ya no 'todas cat 3'). Sin keyword nueva: 'lente celeste' no tiene volumen.
 
 Marca brasilera, segmento medio, posicionamiento surf/outdoor (ver `BRANDS.md`).
 

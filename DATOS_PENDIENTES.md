@@ -18,6 +18,24 @@ stock sí se pueden tomar de esas fuentes.
 
 ---
 
+## Reef 177 Aerial C17 (sol, 2026-12-29)
+
+- [x] 2026-12-29 — Stock: 3 unidades.
+
+## Reef 161 Pulse C28 y C29 (2026-12-29)
+
+- [x] **Fotos de la C29:** recibidas (puntas y detalles azules, lentes gris oscuro).
+- [x] **OK de la foto de perfil de la C29** (2026-12-29).
+- [x] **OK de la foto de frente de la C29** (2026-12-29).
+- [x] **OK de las fotos de la C28** y de la publicación en ML (2026-12-29).
+- [ ] ¿Corrijo medidas (60-14-132, alto 49) y garantía de 1 año en las publicaciones viejas del Pulse?
+- [x] **Fotos de la C28:** recibidas (puntas y detalles negros).
+
+## Vulk The Trial celeste (2026-12-24)
+- [ ] **Factura del distribuidor con The Trial**, para reclamar la revisión de marca de `MLA4376665196`. Bloquea la venta en ML.
+- [ ] **GTIN de `MLA4376665196`** (va con "Otra razón"). No bloquea.
+- [ ] La web de Vulk da 47-20-145 y la ficha 50-15-150 (cerrado por vos el 2026-08-31): usé la ficha.
+
 ## Vulk Pretend (2026-12-24)
 - **¿Admite lentes graduadas?** (no bloquea; sin eso no se promete).
 - **GTIN de cada color** (no bloquea; sale como "Otra razón").
