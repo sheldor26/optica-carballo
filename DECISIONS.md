@@ -925,6 +925,20 @@ Consulta de prueba en HTTP 200 (hecho) → primera carga de 90 días sin `errore
 **Reemplaza:** la regla del 03/12 de no tocar ataduras múltiples o por colores.
 
 
+## ADR-032 — Stock de facturas de compra a Mercado Libre: botón con corte por fecha
+
+**Fecha:** 2026-12-28 · **Estado:** aceptado (sin publicar; falta `ML_STOCK_ESCRITURA=1`).
+
+**Contexto:** cuando entra una factura de compra, el stock nuevo se sumaba a Mercado Libre a mano (la última vez, por script). El sistema de la óptica ya compara su stock con el de Mercado Libre, pero no escribía.
+
+**Decisión:** botón «Llevar a Mercado Libre» en la factura cargada (OptiSys). Manda hasta 5 cambios absolutos verificados (`de` → `a`, sólo suma) a `POST /api/optisys/ml/stock` de la tienda, detrás de `ML_STOCK_ESCRITURA=1`. La tabla `facturas_compra_envios_ml` (una fila por factura y stock, anotada 'pendiente' antes de pedir) impide sumar dos veces. Corte por fecha: la migración anota `ml_stock_facturas_desde` en `configuracion`, y una factura que el sistema vio por primera vez antes de ese momento no se puede enviar nunca (ya se llevó a mano), ni siquiera deshecha y vuelta a cargar. Sin esa fila no se envía ninguna.
+
+**Alternativas rechazadas:** sólo un aviso «¿ya la sumaste a mano?» (dependía de memoria); casillas por publicación para destildar lo ya sumado (más clics y más riesgo de error en el caso raro).
+
+**Consecuencias:** las facturas cargadas entre el 22/12 y el momento de correr la migración quedan afuera del botón; si alguna no se sumó a mano, se suma a mano. Queda documentado (README de la integración) que la API de items no tiene escritura condicional: una venta entre la relectura y el PUT puede dejar el stock inflado en lo vendido, la misma carrera que existía al cargar a mano.
+
+---
+
 ---
 
 ## Notas finales

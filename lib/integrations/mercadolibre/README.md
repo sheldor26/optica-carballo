@@ -80,6 +80,26 @@ Reglas en `precios.ts` (puras), ruta en `precios-ruta.ts`, dependencias reales e
 `precios-deps.ts`. Prueba sin red, con un Mercado Libre en memoria que se porta mal a propósito:
 `pnpm exec tsx --conditions=react-server scripts/ml-precios-selftest.ts`.
 
+## Stock de facturas de compra desde el sistema de la óptica (sin publicar, 2026-12-28)
+
+`POST /api/optisys/ml/stock` (`OPTISYS_TOKEN`) **suma unidades** a hasta 5 stocks de Mercado
+Libre por pedido, cuando a la óptica le entra una factura de compra y Juan lo revisó y confirmó
+allá. Es la ÚNICA escritura de stock a Mercado Libre del sistema: `stock-optisys-deps.ts` → `escribir`.
+
+- **Simulacro por omisión.** `{ modo: 'simular' }` lee y contesta qué haría, sin escribir.
+  `{ modo: 'aplicar' }` además exige `ML_STOCK_ESCRITURA=1` en el servidor (variable propia,
+  distinta de la de precios); sin ella contesta 403 `escritura_apagada` sin siquiera leer.
+- **Sólo suma.** `a > de`, enteros, nunca negativos: no sirve para bajar stock ni corregir.
+- **No se toca** (queda `no_se_toca` con el motivo): publicaciones de catálogo, las que despacha
+  Full o sin dato de logística, cerradas o frenadas por Mercado Libre, cuyo número de hoy no es
+  el que se vio al revisar (`cambio`), o con un aviso web → Mercado Libre pendiente (`web_pendiente`).
+- **Comprueba lo que hace.** Después de escribir espera, relee y verifica que el número quedó y
+  que nada más cambió; después copia el número a la web (`web: actualizada | pendiente`).
+
+Reglas en `stock-optisys.ts` (puras), ruta en `app/api/optisys/ml/stock/route.ts`, dependencias
+reales en `stock-optisys-deps.ts`. Prueba sin red, con un Mercado Libre en memoria que se porta
+mal a propósito: `pnpm exec tsx --conditions=react-server scripts/ml-stock-selftest.ts`.
+
 ## Env vars necesarias (Sprint 2)
 
 ```
